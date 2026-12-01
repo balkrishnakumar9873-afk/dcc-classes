@@ -57101,6 +57101,90 @@ var DaiPlusIcon = ({ className }) => daiH("svg", {
 	strokeLinejoin: "round",
 	"aria-hidden": "true"
 }, daiH("path", { d: "M12 5v14M5 12h14" }));
+var daiInline = (text, kp) => {
+	const out = [];
+	let rest = String(text);
+	let k = 0;
+	const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/;
+	while (rest) {
+		const m = re.exec(rest);
+		if (!m) {
+			out.push(rest);
+			break;
+		}
+		if (m.index > 0) out.push(rest.slice(0, m.index));
+		const tok = m[0];
+		if (tok.startsWith("**")) out.push(daiH("strong", { key: `${kp}-${k++}` }, tok.slice(2, -2)));
+		else out.push(daiH("code", { key: `${kp}-${k++}`, className: "dai-code-inline" }, tok.slice(1, -1)));
+		rest = rest.slice(m.index + tok.length);
+	}
+	return out;
+};
+var daiRenderMarkdown = (text) => {
+	const lines = String(text).replace(/\r/g, "").split("\n");
+	const blocks = [];
+	let i = 0;
+	let key = 0;
+	const isTableSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || "");
+	const splitRow = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+	const special = (l) => /^```/.test(l.trim()) || /^(#{1,4})\s+/.test(l) || /^\s*([-*•])\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l) || /^\s*>\s?/.test(l) || /^\s*(-{3,}|\*{3,})\s*$/.test(l);
+	while (i < lines.length) {
+		const line = lines[i];
+		if (/^\s*$/.test(line)) {
+			i++;
+			continue;
+		}
+		if (/^```/.test(line.trim())) {
+			const code = [];
+			i++;
+			while (i < lines.length && !/^```/.test(lines[i].trim())) code.push(lines[i++]);
+			i++;
+			blocks.push(daiH("pre", { key: key++, className: "dai-pre" }, daiH("code", null, code.join("\n"))));
+			continue;
+		}
+		const h = /^(#{1,4})\s+(.*)$/.exec(line);
+		if (h) {
+			blocks.push(daiH("div", { key: key++, className: `dai-h dai-h${h[1].length}` }, daiInline(h[2], `h${key}`)));
+			i++;
+			continue;
+		}
+		if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) {
+			blocks.push(daiH("hr", { key: key++, className: "dai-hr" }));
+			i++;
+			continue;
+		}
+		if (line.includes("|") && isTableSep(lines[i + 1])) {
+			const head = splitRow(line);
+			i += 2;
+			const rows = [];
+			while (i < lines.length && lines[i].includes("|") && !/^\s*$/.test(lines[i])) rows.push(splitRow(lines[i++]));
+			blocks.push(daiH("div", { key: key++, className: "dai-table-wrap" }, daiH("table", { className: "dai-table" }, daiH("thead", null, daiH("tr", null, head.map((c, ci) => daiH("th", { key: ci }, daiInline(c, `th${key}-${ci}`))))), daiH("tbody", null, rows.map((r, ri) => daiH("tr", { key: ri }, r.map((c, ci) => daiH("td", { key: ci }, daiInline(c, `td${key}-${ri}-${ci}`)))))))));
+			continue;
+		}
+		if (/^\s*([-*•])\s+/.test(line)) {
+			const items = [];
+			while (i < lines.length && /^\s*([-*•])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*•])\s+/, ""));
+			blocks.push(daiH("ul", { key: key++, className: "dai-ul" }, items.map((t, ti) => daiH("li", { key: ti }, daiInline(t, `li${key}-${ti}`)))));
+			continue;
+		}
+		if (/^\s*\d+[.)]\s+/.test(line)) {
+			const items = [];
+			while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ""));
+			blocks.push(daiH("ol", { key: key++, className: "dai-ol" }, items.map((t, ti) => daiH("li", { key: ti }, daiInline(t, `ol${key}-${ti}`)))));
+			continue;
+		}
+		if (/^\s*>\s?/.test(line)) {
+			const q = [];
+			while (i < lines.length && /^\s*>\s?/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ""));
+			blocks.push(daiH("blockquote", { key: key++, className: "dai-quote" }, daiInline(q.join("\n"), `q${key}`)));
+			continue;
+		}
+		const para = [];
+		while (i < lines.length && !/^\s*$/.test(lines[i]) && (para.length === 0 || !special(lines[i]))) para.push(lines[i++]);
+		blocks.push(daiH("p", { key: key++ }, daiInline(para.join("\n"), `p${key}`)));
+	}
+	return blocks;
+};
 var DAI_SUBJECT_ICONS = {
 	hindi: BookOpen,
 	english: Languages,
@@ -57115,6 +57199,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	const [messages, setMessages] = (0, import_react.useState)([]);
 	const [isLoading, setIsLoading] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [errorId, setErrorId] = (0, import_react.useState)(null);
 	const [copiedId, setCopiedId] = (0, import_react.useState)(null);
 	const [lastFailedPayload, setLastFailedPayload] = (0, import_react.useState)(null);
 	const [selectedImage, setSelectedImage] = (0, import_react.useState)(null);
@@ -57123,9 +57208,11 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	const [sidebarOpen, setSidebarOpen] = (0, import_react.useState)(false);
 	const [sideCollapsed, setSideCollapsed] = (0, import_react.useState)(false);
 	const activeIdRef = (0, import_react.useRef)(null);
+	const inFlightRef = (0, import_react.useRef)(false);
+	const skipScrollRef = (0, import_react.useRef)(false);
 	const fileInputRef = (0, import_react.useRef)(null);
 	const textareaRef = (0, import_react.useRef)(null);
-	const messagesEndRef = (0, import_react.useRef)(null);
+	const composerRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		setAiSubject(activeSubject);
 	}, [activeSubject]);
@@ -57135,7 +57222,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 			setAiSubject(activeSubject);
 			onClearPrefill?.();
 			window.setTimeout(() => {
-				textareaRef.current?.focus();
+				textareaRef.current?.focus({ preventScroll: true });
 			}, 120);
 		}
 	}, [
@@ -57144,20 +57231,58 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		onClearPrefill
 	]);
 	(0, import_react.useEffect)(() => {
-		if (messages.length > 0) messagesEndRef.current?.scrollIntoView({
+		if (messages.length === 0) return;
+		if (skipScrollRef.current) {
+			skipScrollRef.current = false;
+			window.scrollTo({ top: 0 });
+			return;
+		}
+		const last = messages[messages.length - 1];
+		if (last.role === "model" && !isLoading) document.getElementById(`dai-msg-${last.id}`)?.scrollIntoView({
 			behavior: "smooth",
-			block: "nearest"
+			block: "start"
+		});
+		else window.scrollTo({
+			top: document.documentElement.scrollHeight,
+			behavior: "smooth"
 		});
 	}, [messages, isLoading]);
 	(0, import_react.useEffect)(() => {
 		const ta = textareaRef.current;
 		if (!ta) return;
 		ta.style.height = "auto";
-		ta.style.height = Math.min(ta.scrollHeight, 200) + "px";
+		ta.style.height = Math.min(ta.scrollHeight, 180) + "px";
 	}, [input]);
 	(0, import_react.useEffect)(() => {
 		saveAiHistory(sessions);
 	}, [sessions]);
+	(0, import_react.useEffect)(() => {
+		const onKey = (e) => {
+			if (e.key === "Escape") setSidebarOpen(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		const mobile = window.matchMedia("(max-width: 767px)").matches;
+		if (!(sidebarOpen && mobile)) return;
+		const prev = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		return () => {
+			document.body.style.overflow = prev;
+		};
+	}, [sidebarOpen]);
+	(0, import_react.useEffect)(() => {
+		const vv = window.visualViewport;
+		const onResize = () => {
+			if (document.activeElement === textareaRef.current) composerRef.current?.scrollIntoView({ block: "end" });
+		};
+		vv?.addEventListener("resize", onResize);
+		return () => {
+			vv?.removeEventListener("resize", onResize);
+			document.documentElement.classList.remove("dcc-kb");
+		};
+	}, []);
 	(0, import_react.useEffect)(() => {
 		if (messages.length === 0) return;
 		const stored = messages.map((m) => ({
@@ -57189,28 +57314,34 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 			return [entry, ...prev.filter((s) => s.id !== chatId)].slice(0, 50);
 		});
 	}, [messages]);
+	const clearError = () => {
+		setErrorMsg(null);
+		setErrorId(null);
+		setLastFailedPayload(null);
+	};
 	const startNewChat = () => {
 		if (isLoading) return;
 		activeIdRef.current = null;
 		setActiveId(null);
 		setMessages([]);
-		setErrorMsg(null);
-		setLastFailedPayload(null);
+		clearError();
 		setInput("");
 		setSelectedImage(null);
 		setSidebarOpen(false);
+		window.scrollTo({ top: 0 });
 	};
 	const openSession = (s) => {
 		if (isLoading) return;
 		activeIdRef.current = s.id;
+		skipScrollRef.current = true;
 		setActiveId(s.id);
 		setMessages(s.messages || []);
 		setAiSubject(s.subject || "general");
-		setErrorMsg(null);
-		setLastFailedPayload(null);
+		clearError();
 		setSidebarOpen(false);
 	};
 	const deleteSession = (id) => {
+		if (isLoading && id === activeIdRef.current) return;
 		setSessions((prev) => prev.filter((s) => s.id !== id));
 		if (id === activeIdRef.current) {
 			activeIdRef.current = null;
@@ -57225,14 +57356,14 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		activeIdRef.current = null;
 		setActiveId(null);
 		setMessages([]);
-		setErrorMsg(null);
+		clearError();
 	};
 	const toggleSide = () => {
 		if (window.matchMedia("(max-width: 767px)").matches) setSidebarOpen((v) => !v);
 		else setSideCollapsed((v) => !v);
 	};
 	const handleImagePick = (e) => {
-		setErrorMsg(null);
+		clearError();
 		const file = e.target.files?.[0];
 		if (!file) return;
 		if (!ALLOWED_MIME_TYPES.has(file.type)) {
@@ -57253,9 +57384,8 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 				setErrorMsg("फोटो पढ़ने में समस्या हुई। कृपया दूसरी फोटो चुनें।");
 				return;
 			}
-			const base64 = result.slice(commaIdx + 1);
 			setSelectedImage({
-				base64,
+				base64: result.slice(commaIdx + 1),
 				mimeType: file.type,
 				previewUrl: result,
 				name: file.name
@@ -57271,22 +57401,17 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 			window.setTimeout(() => setCopiedId(null), 1800);
 		} catch {}
 	};
-	const submitQuestion = async (overrideQuestion, overrideSubject, overrideImage) => {
+	const submitQuestion = async (overrideQuestion, overrideSubject, overrideImage, isRetry) => {
+		if (inFlightRef.current) return;
 		const activeImage = overrideImage !== void 0 ? overrideImage : selectedImage;
 		const trimmed = (overrideQuestion ?? input).trim();
 		const chosenSubject = overrideSubject ?? aiSubject;
-		if (!trimmed && !activeImage || isLoading) return;
-		setErrorMsg(null);
-		setLastFailedPayload(null);
+		if (!trimmed && !activeImage) return;
+		inFlightRef.current = true;
+		clearError();
 		const subjectObj = SUBJECT_OPTIONS.find((s) => s.id === chosenSubject);
-		const userMessage = {
-			id: `user-${Date.now()}`,
-			role: "user",
-			text: trimmed || "फोटो में दिए गए प्रश्न का चरणबद्ध हल बताइए।",
-			subjectLabel: subjectObj?.label,
-			imagePreview: activeImage?.previewUrl
-		};
-		const historyPayload = messages.slice(-4).map((m) => ({
+		const baseHistory = isRetry ? messages.slice(0, -1) : messages;
+		const historyPayload = baseHistory.slice(-8).map((m) => ({
 			role: m.role,
 			text: m.text
 		}));
@@ -57294,12 +57419,22 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 			base64: activeImage.base64,
 			mimeType: activeImage.mimeType
 		} : null;
-		setMessages((prev) => [...prev, userMessage]);
-		if (!overrideQuestion) setInput("");
-		setSelectedImage(null);
+		if (!isRetry) {
+			const userMessage = {
+				id: `user-${Date.now()}`,
+				role: "user",
+				text: trimmed || "फोटो में दिए गए प्रश्न का चरणबद्ध हल बताइए।",
+				subjectLabel: subjectObj?.label,
+				imagePreview: activeImage?.previewUrl
+			};
+			setMessages((prev) => [...prev, userMessage]);
+			if (!overrideQuestion) setInput("");
+			setSelectedImage(null);
+		}
 		setIsLoading(true);
 		const controller = new AbortController();
-		const timeoutId = window.setTimeout(() => controller.abort(), 45e3);
+		const startedAt = Date.now();
+		const timeoutId = window.setTimeout(() => controller.abort(), 6e4);
 		try {
 			const requestBody = JSON.stringify({
 				question: trimmed,
@@ -57309,39 +57444,47 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 				history: historyPayload
 			});
 			let response;
+			let raw = "";
 			let data = {};
 			for (let attempt = 0; attempt < 2; attempt++) {
-				if (attempt > 0) await new Promise((r) => window.setTimeout(r, 1100));
+				if (attempt > 0) await new Promise((r) => window.setTimeout(r, 1200));
 				response = await fetch("/api/ai/solve", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					signal: controller.signal,
 					body: requestBody
 				});
-				const rawText = await response.text();
+				raw = await response.text();
 				data = {};
-				if (rawText) try {
-					data = JSON.parse(rawText);
+				if (raw) try {
+					data = JSON.parse(raw);
 				} catch {
 					data = {};
 				}
 				if (response.ok && data.answer) break;
-				if (!(response.status === 502 || response.status === 503 || response.status === 504) || attempt === 1) break;
+				if (!(response.status === 503 && Date.now() - startedAt < 2e4) || attempt === 1) break;
 			}
 			if (!response.ok || !data.answer) {
-				if (response.status === 404 || response.status === 405) throw new Error("AI बैकएंड सर्वर नहीं मिला। यदि आप VS Code में चला रहे हैं तो Live Server के बजाय टर्मिनल में npm run dev चलाकर http://localhost:3000 खोलें। (Netlify पर Deploy करने पर Environment Variables में GEMINI_API_KEY सेट होना ज़रूरी है।)");
-				if ((response.status === 502 || response.status === 504) && !data.error) throw new Error("AI सर्वर से समय पर उत्तर नहीं मिला। कृपया \"पुनः प्रयास करें\" पर क्लिक करें।");
-				throw new Error(data.error || "उत्तर प्राप्त नहीं हो सका। कृपया थोड़ी देर बाद पुनः प्रयास करें।");
+				const looksHtml = /^\s*</.test(raw);
+				let message;
+				if (response.status === 404 || response.status === 405 || response.ok && looksHtml) message = "AI सर्वर इस पते पर चालू नहीं है (/api/ai/solve नहीं मिला)। Cloudflare Pages पर functions/api/ai/solve.js डिप्लॉय करें। VS Code Live Server में AI नहीं चलता — लोकल टेस्ट के लिए `npx wrangler pages dev .` चलाएँ।";
+				else message = data.error || "उत्तर प्राप्त नहीं हो सका। कृपया थोड़ी देर बाद पुनः प्रयास करें।";
+				const err = new Error(message);
+				err.requestId = data.requestId || response.headers.get("X-Request-Id") || null;
+				throw err;
 			}
-			const aiMessage = {
+			setMessages((prev) => [...prev, {
 				id: `model-${Date.now()}`,
 				role: "model",
 				text: data.answer
-			};
-			setMessages((prev) => [...prev, aiMessage]);
+			}]);
 		} catch (err) {
-			const msg = err instanceof DOMException && err.name === "AbortError" ? "उत्तर आने में बहुत अधिक समय लग गया। कृपया \"पुनः प्रयास करें\" पर क्लिक करें।" : err instanceof Error ? err.message : "सर्वर से संपर्क करने में त्रुटि हुई। कृपया पुनः प्रयास करें।";
+			let msg;
+			if (err instanceof DOMException && err.name === "AbortError") msg = "उत्तर आने में बहुत अधिक समय लग गया। कृपया \"पुनः प्रयास करें\" दबाएँ।";
+			else if (err instanceof TypeError) msg = "इंटरनेट या सर्वर से संपर्क नहीं हो सका। कनेक्शन जाँचकर पुनः प्रयास करें।";
+			else msg = err instanceof Error ? err.message : "सर्वर से संपर्क करने में त्रुटि हुई। कृपया पुनः प्रयास करें।";
 			setErrorMsg(msg);
+			setErrorId(err && err.requestId || null);
 			setLastFailedPayload({
 				question: trimmed,
 				subject: chosenSubject,
@@ -57349,6 +57492,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 			});
 		} finally {
 			window.clearTimeout(timeoutId);
+			inFlightRef.current = false;
 			setIsLoading(false);
 		}
 	};
@@ -57357,10 +57501,17 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		submitQuestion();
 	};
 	const handleKeyDown = (e) => {
-		if (e.key === "Enter" && !e.shiftKey) {
+		if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
 			e.preventDefault();
 			submitQuestion();
 		}
+	};
+	const onInputFocus = () => {
+		document.documentElement.classList.add("dcc-kb");
+		window.setTimeout(() => composerRef.current?.scrollIntoView({ block: "end" }), 320);
+	};
+	const onInputBlur = () => {
+		document.documentElement.classList.remove("dcc-kb");
 	};
 	const groups = groupAiSessions(sessions);
 	const logoImg = (cls) => daiH("img", {
@@ -57371,7 +57522,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	});
 	return daiH("section", {
 		id: "dcc-ai",
-		className: "no-print flex-1 max-w-[1400px] w-full mx-auto px-2 sm:px-5 py-3 sm:py-5 space-y-3 min-w-0"
+		className: "no-print dai-page flex-1"
 	}, daiH("div", { className: "dai-top" }, daiH("div", { className: "dai-top-left" }, daiH("button", {
 		type: "button",
 		onClick: onBackToDashboard,
@@ -57390,7 +57541,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		onClick: onToggleTheme,
 		"aria-label": "थीम बदलें",
 		className: "dai-pill"
-	}, isDark ? daiH(Sun, { className: "w-3.5 h-3.5" }) : daiH(Moon, { className: "w-3.5 h-3.5" }), daiH("span", null, isDark ? "लाइट मोड" : "डार्क मोड")))), daiH("div", { className: "dai-shell" }, sidebarOpen && daiH("div", {
+	}, isDark ? daiH(Sun, { className: "w-3.5 h-3.5" }) : daiH(Moon, { className: "w-3.5 h-3.5" }), daiH("span", null, isDark ? "लाइट मोड" : "डार्क मोड")))), daiH("div", { className: "dai-layout" }, sidebarOpen && daiH("div", {
 		className: "dai-backdrop",
 		onClick: () => setSidebarOpen(false)
 	}), daiH("aside", { className: `dai-side${sidebarOpen ? " open" : ""}${sideCollapsed ? " collapsed" : ""}` }, daiH("div", { className: "dai-side-head" }, logoImg("dai-logo-sm"), daiH("div", { className: "dai-side-title" }, daiH("strong", null, "DCC AI"), daiH("span", null, "Anshu Sir · DCC Classes")), daiH("button", {
@@ -57435,7 +57586,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		onClick: startNewChat,
 		disabled: isLoading,
 		className: "dai-bar-new"
-	}, daiH(DaiPlusIcon, null), daiH("span", null, "नई चैट"))), daiH("div", { className: "dai-scroll" }, messages.length === 0 ? daiH("div", { className: "dai-empty" }, logoImg("dai-logo-xl"), daiH("h1", { className: "dai-hello" }, "नमस्ते! मैं DCC AI हूँ"), daiH("p", { className: "dai-sub" }, "Hindi, English, Physics, Chemistry, Biology या Maths का कोई भी प्रश्न पूछिए या प्रश्न की फोटो जोड़िए — मैं चरणबद्ध उत्तर दूँगा।"), daiH("div", { className: "dai-quick" }, QUICK_PROMPTS.map((item) => daiH("button", {
+	}, daiH(DaiPlusIcon, null), daiH("span", null, "नई चैट"))), daiH("div", { className: "dai-content" }, messages.length === 0 ? daiH("div", { className: "dai-empty" }, logoImg("dai-logo-xl"), daiH("h1", { className: "dai-hello" }, "नमस्ते! मैं DCC AI हूँ"), daiH("p", { className: "dai-sub" }, "Hindi, English, Physics, Chemistry, Biology या Maths का कोई भी प्रश्न पूछिए या प्रश्न की फोटो जोड़िए — मैं चरणबद्ध उत्तर दूँगा।"), daiH("div", { className: "dai-quick" }, QUICK_PROMPTS.map((item) => daiH("button", {
 		key: item.label,
 		type: "button",
 		disabled: isLoading,
@@ -57446,35 +57597,42 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		}
 	}, daiH("div", { className: "dai-quick-ic" }, daiH(DAI_SUBJECT_ICONS[item.subject] || Sparkles, { className: "w-5 h-5" })), daiH("div", { className: "dai-quick-body" }, daiH("div", { className: "dai-quick-label" }, item.label), daiH("div", { className: "dai-quick-text" }, item.text)))))) : daiH("div", { className: "dai-thread" }, messages.map((msg) => msg.role === "user" ? daiH("div", {
 		key: msg.id,
+		id: `dai-msg-${msg.id}`,
 		className: "dai-row dai-row-user"
 	}, daiH("div", { className: "dai-user" }, msg.subjectLabel && daiH("div", { className: "dai-user-tag" }, msg.subjectLabel), msg.imagePreview ? daiH("img", {
 		src: msg.imagePreview,
 		alt: "अपलोड किया गया प्रश्न",
 		className: "dai-user-img"
-	}) : msg.hadImage ? daiH("div", { className: "dai-user-tag" }, "📷 फोटो के साथ पूछा गया") : null, daiH("div", { className: "dai-text" }, msg.text.split(/\n{2,}/).filter((p) => p.trim().length > 0).map((paragraph, pIdx) => daiH("p", { key: pIdx }, paragraph))))) : daiH("div", {
+	}) : msg.hadImage ? daiH("div", { className: "dai-user-tag" }, "📷 फोटो के साथ पूछा गया") : null, daiH("div", { className: "dai-user-text" }, msg.text))) : daiH("div", {
 		key: msg.id,
+		id: `dai-msg-${msg.id}`,
 		className: "dai-row dai-row-ai"
-	}, logoImg("dai-avatar"), daiH("div", { className: "dai-ai" }, daiH("div", { className: "dai-ai-name" }, "DCC AI"), daiH("div", { className: "dai-text dai-card" }, msg.text.split(/\n{2,}/).filter((p) => p.trim().length > 0).map((paragraph, pIdx) => daiH("p", { key: pIdx }, paragraph))), daiH("button", {
+	}, logoImg("dai-avatar"), daiH("div", { className: "dai-ai" }, daiH("div", { className: "dai-ai-name" }, "DCC AI"), daiH("div", { className: "dai-text dai-card dai-md" }, daiRenderMarkdown(msg.text)), daiH("button", {
 		type: "button",
 		onClick: () => handleCopy(msg.id, msg.text),
 		className: "dai-copy"
-	}, copiedId === msg.id ? daiH(Check, { className: "w-3.5 h-3.5" }) : daiH(Copy, { className: "w-3.5 h-3.5" }), daiH("span", null, copiedId === msg.id ? "कॉपी हुआ" : "कॉपी करें"))))), isLoading && daiH("div", { className: "dai-row dai-row-ai" }, logoImg("dai-avatar dai-pulse"), daiH("div", { className: "dai-ai" }, daiH("div", { className: "dai-ai-name" }, "DCC AI"), daiH("div", { className: "dai-typing" }, daiH("span", null), daiH("span", null), daiH("span", null), daiH("em", null, "आपका प्रश्न हल कर रहा है...")))), daiH("div", { ref: messagesEndRef }))), errorMsg && daiH("div", { className: "dai-error" }, daiH("span", null, errorMsg), daiH("div", { className: "dai-error-actions" }, lastFailedPayload && daiH("button", {
+	}, copiedId === msg.id ? daiH(Check, { className: "w-3.5 h-3.5" }) : daiH(Copy, { className: "w-3.5 h-3.5" }), daiH("span", null, copiedId === msg.id ? "कॉपी हुआ" : "कॉपी करें"))))), isLoading && daiH("div", {
+		className: "dai-row dai-row-ai",
+		role: "status",
+		"aria-live": "polite"
+	}, logoImg("dai-avatar dai-pulse"), daiH("div", { className: "dai-ai" }, daiH("div", { className: "dai-ai-name" }, "DCC AI"), daiH("div", { className: "dai-typing" }, daiH("span", null), daiH("span", null), daiH("span", null), daiH("em", null, "आपका प्रश्न हल कर रहा है...")))))), daiH("form", {
+		ref: composerRef,
+		onSubmit: handleFormSubmit,
+		className: "dai-composer"
+	}, errorMsg && daiH("div", {
+		className: "dai-error",
+		role: "alert"
+	}, daiH("div", { className: "dai-error-text" }, daiH("span", null, errorMsg), errorId && daiH("small", null, "कोड: ", errorId)), daiH("div", { className: "dai-error-actions" }, lastFailedPayload && daiH("button", {
 		type: "button",
 		disabled: isLoading,
-		onClick: () => void submitQuestion(lastFailedPayload.question, lastFailedPayload.subject, lastFailedPayload.image),
+		onClick: () => void submitQuestion(lastFailedPayload.question, lastFailedPayload.subject, lastFailedPayload.image, true),
 		className: "dai-retry"
 	}, "पुनः प्रयास करें"), daiH("button", {
 		type: "button",
-		onClick: () => {
-			setErrorMsg(null);
-			setLastFailedPayload(null);
-		},
+		onClick: clearError,
 		"aria-label": "त्रुटि संदेश बंद करें",
 		className: "dai-icon-btn"
-	}, daiH(X, { className: "w-4 h-4" })))), daiH("form", {
-		onSubmit: handleFormSubmit,
-		className: "dai-composer"
-	}, daiH("div", { className: "dai-chips" }, SUBJECT_OPTIONS.map((subj) => daiH("button", {
+	}, daiH(X, { className: "w-4 h-4" })))), daiH("div", { className: "dai-chips" }, SUBJECT_OPTIONS.map((subj) => daiH("button", {
 		key: subj.id,
 		type: "button",
 		onClick: () => setAiSubject(subj.id),
@@ -57493,6 +57651,9 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		value: input,
 		onChange: (e) => setInput(e.target.value),
 		onKeyDown: handleKeyDown,
+		onFocus: onInputFocus,
+		onBlur: onInputBlur,
+		"aria-label": "अपना प्रश्न लिखें",
 		placeholder: "DCC AI से कुछ भी पूछिए (जैसे: समाकलन, सदिश, रासायनिक अभिक्रिया, जीव विज्ञान या हिंदी व्याकरण)...",
 		className: "dai-input"
 	}), daiH("div", { className: "dai-box-row" }, daiH("input", {
@@ -59266,7 +59427,7 @@ function App() {
 		return ALL_CHAPTERS.find((c) => c.id === aiReturnChapterId);
 	}, [aiReturnChapterId]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen flex flex-col overflow-x-clip pb-16 md:pb-0 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors",
+		className: "min-h-screen flex flex-col overflow-x-clip pb-16 md:pb-0 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors" + (activePage === "ai" ? " dcc-ai-page" : ""),
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Header, {
 				activePage,
@@ -59323,7 +59484,7 @@ function App() {
 				isDark,
 				onToggleTheme: () => setIsDark((d) => !d)
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, {}),
+			activePage !== "ai" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MobileBottomNav, {
 				activePage,
 				completedCount: completedChapterIds.length,
