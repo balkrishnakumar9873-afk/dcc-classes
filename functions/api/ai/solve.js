@@ -1,16 +1,29 @@
 // Cloudflare Pages Function — POST /api/ai/solve   (GET /api/ai/solve = health check)
 //
 // Environment variables (Cloudflare Pages > Settings > Variables and Secrets):
-//   GEMINI_API_KEY         (secret, required)
-//   GEMINI_MODEL           (optional, default "gemini-3.8-flash")
-//   GEMINI_THINKING_LEVEL  (optional: low | medium | high | off — default "low" for fast chat answers)
+//   GEMINI_API_KEY          (secret, required)
+//   GEMINI_MODEL            (optional, default "gemini-3.8-flash")
+//   GEMINI_FALLBACK_MODELS  (optional, comma separated; default "gemini-3.7-flash,gemini-3.1-flash-lite"; "off" disables)
+//   GEMINI_THINKING_LEVEL   (optional: low | medium | high | off — default "low")
 //
-// Logs: one JSON line per event with a short request id, status and duration.
-// The API key, the student's question, answers and images are NEVER logged.
+// Reliability: Gemini sometimes answers 503 ("high demand") or 429. Such errors, timeouts and network
+// failures are retried at most MAX_RETRIES (3) times with exponential backoff (~1 s, 2 s, 4 s + jitter).
+// Later retries switch to a fallback model, so a temporary overload of one model does not break the chat.
+//
+// Logs: one JSON line per event (request id, attempt, model, status, duration, Gemini's own error message
+// after key-scrubbing). The API key, the student's question, answers and images are NEVER logged.
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
+const DEFAULT_FALLBACKS = ["gemini-3.7-flash", "gemini-3.1-flash-lite"];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-const UPSTREAM_TIMEOUT_MS = 40000; // frontend gives up at 60 s, so this error always arrives first
+
+const MAX_RETRIES = 3; // retries after the first attempt => at most 4 Gemini calls per question
+const TOTAL_BUDGET_MS = 55000; // whole request; frontend waits 80 s so our Hindi error always arrives first
+const ATTEMPT_TIMEOUT_MS = 28000; // one Gemini call
+const MIN_TIME_FOR_RETRY_MS = 6000; // do not start another attempt with less than this left
+const BASE_DELAY_MS = 1000;
+const MAX_DELAY_MS = 8000;
+
 const MAX_QUESTION_CHARS = 4000;
 const MAX_HISTORY_TURNS = 8;
 const MAX_HISTORY_CHARS = 3000;
@@ -18,6 +31,7 @@ const MAX_IMAGE_B64_CHARS = 6000000; // ~4.4 MB image
 const MAX_OUTPUT_TOKENS = 8192; // thinking + answer
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
 const THINKING_LEVELS = new Set(["low", "medium", "high"]);
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 
 const SUBJECTS = {
   general: "सभी विषय (प्रश्न देखकर स्वयं विषय पहचानो)",
@@ -30,6 +44,7 @@ const SUBJECTS = {
 };
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function log(level, id, msg, extra) {
   try {
@@ -48,19 +63,38 @@ function reply(obj, status, id) {
   });
 }
 
-function fail(id, status, code, error, extra) {
-  log("warn", id, "request_failed", { status, code, ...(extra || {}) });
-  return reply({ error, code }, status, id);
+// ---------- configuration ----------
+
+// Accepts values pasted with quotes, spaces, or a "models/" prefix.
+function normalizeModel(raw) {
+  let m = String(raw == null ? "" : raw).trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+  m = m.replace(/^models\//i, "");
+  return m;
 }
+const validModel = (m) => /^[A-Za-z0-9._-]{3,80}$/.test(m);
 
 function readConfig(env) {
-  const apiKey = String(env.GEMINI_API_KEY || "").trim();
-  const model = String(env.GEMINI_MODEL || DEFAULT_MODEL).trim();
-  const modelOk = /^[A-Za-z0-9._-]{3,80}$/.test(model);
-  const rawLevel = String(env.GEMINI_THINKING_LEVEL || "low").trim().toLowerCase();
+  const apiKey = String((env && env.GEMINI_API_KEY) || "").trim().replace(/^["'`]+|["'`]+$/g, "");
+  const model = normalizeModel(env && env.GEMINI_MODEL) || DEFAULT_MODEL;
+  const rawFb = env && env.GEMINI_FALLBACK_MODELS != null ? String(env.GEMINI_FALLBACK_MODELS).trim() : "";
+  let fallbacks;
+  if (/^(off|none|false|0)$/i.test(rawFb)) fallbacks = [];
+  else if (rawFb) fallbacks = rawFb.split(",").map(normalizeModel).filter(validModel);
+  else fallbacks = DEFAULT_FALLBACKS.slice();
+  fallbacks = fallbacks.filter((m, i) => m !== model && fallbacks.indexOf(m) === i);
+  const rawLevel = String((env && env.GEMINI_THINKING_LEVEL) || "low").trim().toLowerCase();
   const thinkingLevel = THINKING_LEVELS.has(rawLevel) ? rawLevel : rawLevel === "off" ? "off" : "low";
-  return { apiKey, model, modelOk, thinkingLevel };
+  return { apiKey, model, modelOk: validModel(model), fallbacks, thinkingLevel };
 }
+
+// Attempt plan: first try + MAX_RETRIES retries. Retries 1.. stay on the main model once, then use fallbacks.
+function buildPlan(model, fallbacks) {
+  const fb1 = fallbacks[0] || model;
+  const fb2 = fallbacks[1] || fallbacks[0] || model;
+  return [model, model, fb1, fb2].slice(0, MAX_RETRIES + 1);
+}
+
+// ---------- prompt + contents ----------
 
 function buildSystemPrompt(subjectLabel) {
   return [
@@ -108,19 +142,7 @@ function buildContents(history, questionText, image) {
   return contents;
 }
 
-async function callGemini(url, apiKey, init, timeoutMs) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, {
-      ...init,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey, ...(init.headers || {}) },
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+// ---------- Gemini helpers ----------
 
 async function readJson(res) {
   try {
@@ -134,38 +156,49 @@ function errorInfo(data) {
   const e = (data && data.error) || {};
   const details = Array.isArray(e.details) ? e.details : [];
   const reason = (details.find((d) => d && d.reason) || {}).reason || "";
-  return { message: String(e.message || ""), status: String(e.status || ""), reason };
+  const retryInfo = details.find((d) => d && typeof d.retryDelay === "string");
+  return { message: String(e.message || ""), status: String(e.status || ""), reason, retryDelay: retryInfo ? retryInfo.retryDelay : "" };
 }
 
-// Maps a Gemini HTTP error to a Hindi message + a status code that never collides with "route not found".
-function mapUpstreamError(httpStatus, data, model) {
-  const { message, status, reason } = errorInfo(data);
-  const lower = message.toLowerCase();
-  if (reason === "API_KEY_INVALID" || /api key not valid|api key expired|invalid api key/.test(lower)) {
-    return { status: 502, code: "invalid_api_key", error: "Gemini API key सही नहीं है या समाप्त हो गई है। Cloudflare में GEMINI_API_KEY जाँचें और नया डिप्लॉय करें।" };
-  }
-  if (httpStatus === 401 || httpStatus === 403 || status === "PERMISSION_DENIED") {
-    return { status: 502, code: "permission_denied", error: "Gemini API key को इस मॉडल/क्षेत्र की अनुमति नहीं है (401/403)। Google AI Studio में key और बिलिंग/क्षेत्र जाँचें।" };
-  }
-  if (httpStatus === 404 || status === "NOT_FOUND") {
-    return { status: 502, code: "model_not_found", error: `मॉडल "${model}" नहीं मिला या इस key के लिए उपलब्ध नहीं है (404)। Cloudflare में GEMINI_MODEL जाँचें।` };
-  }
-  if (httpStatus === 429 || status === "RESOURCE_EXHAUSTED") {
-    return { status: 429, code: "rate_limited", error: "AI पर अभी बहुत अधिक अनुरोध हैं या दैनिक सीमा पूरी हो गई है (429)। कुछ देर बाद पुनः प्रयास करें।" };
-  }
-  if (httpStatus === 400 || status === "INVALID_ARGUMENT" || status === "FAILED_PRECONDITION") {
-    if (/location|region/.test(lower)) {
-      return { status: 502, code: "region_blocked", error: "Gemini इस क्षेत्र से उपलब्ध नहीं है (400)। कृपया बाद में प्रयास करें।" };
-    }
-    return { status: 502, code: "bad_request", error: "Gemini ने अनुरोध स्वीकार नहीं किया (400)। यदि फोटो भेजी है तो दूसरी साफ़ फोटो आज़माएँ।" };
-  }
-  if (httpStatus === 503 || status === "UNAVAILABLE") {
-    return { status: 503, code: "upstream_unavailable", error: "Gemini सर्वर अभी व्यस्त है (503)। कृपया कुछ सेकंड बाद पुनः प्रयास करें।" };
-  }
-  if (httpStatus >= 500) {
-    return { status: 502, code: "upstream_error", error: `Gemini सर्वर में अस्थायी समस्या है (${httpStatus})। कृपया पुनः प्रयास करें।` };
-  }
-  return { status: 502, code: "upstream_unknown", error: `AI से उत्तर नहीं मिला (कोड ${httpStatus})। कृपया पुनः प्रयास करें।` };
+// Gemini's own message, safe for logs: key removed, whitespace collapsed, truncated.
+function scrub(text, apiKey) {
+  let t = String(text || "");
+  if (apiKey) t = t.split(apiKey).join("[key]");
+  t = t.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[key]").replace(/\s+/g, " ").trim();
+  return t.slice(0, 300);
+}
+
+// Server-suggested wait (Retry-After header or RetryInfo.retryDelay), in ms; 0 if none.
+function suggestedDelayMs(headers, data) {
+  let ms = 0;
+  const ra = headers && headers.get && headers.get("retry-after");
+  if (ra && /^\d+(\.\d+)?$/.test(ra)) ms = Math.max(ms, parseFloat(ra) * 1000);
+  const rd = errorInfo(data).retryDelay;
+  const m = /^(\d+(?:\.\d+)?)s$/.exec(rd || "");
+  if (m) ms = Math.max(ms, parseFloat(m[1]) * 1000);
+  return ms;
+}
+
+function backoffMs(retryNumber) {
+  const base = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** (retryNumber - 1));
+  return Math.round(base * (0.8 + Math.random() * 0.4));
+}
+
+function failureText(kind, status, model, attempts) {
+  const tried = attempts > 1 ? ` (${attempts} बार कोशिश की गई)` : "";
+  if (kind === "timeout") return { status: 504, code: "upstream_timeout", error: `Gemini से समय पर उत्तर नहीं मिला${tried}। कृपया कुछ देर बाद पुनः प्रयास करें।` };
+  if (kind === "network") return { status: 502, code: "network_error", error: `AI सर्वर से संपर्क नहीं हो सका${tried}। कृपया पुनः प्रयास करें।` };
+  if (status === 429) return { status: 429, code: "rate_limited", error: `AI पर अभी बहुत अधिक अनुरोध हैं या सीमा पूरी हो गई है (429)${tried}। कुछ देर बाद पुनः प्रयास करें।` };
+  if (status === 503) return { status: 503, code: "upstream_unavailable", error: `Gemini सर्वर पर अभी बहुत अधिक लोड है (503)${tried}। कृपया 10–20 सेकंड बाद पुनः प्रयास करें।` };
+  if (status === 404) return { status: 502, code: "model_not_found", error: `मॉडल "${model}" नहीं मिला या इस key के लिए उपलब्ध नहीं है (404)। Cloudflare में GEMINI_MODEL जाँचें।` };
+  if (status === 401 || status === 403) return { status: 502, code: "permission_denied", error: "Gemini API key को इस मॉडल/क्षेत्र की अनुमति नहीं है (401/403)। Google AI Studio में key और बिलिंग/क्षेत्र जाँचें।" };
+  if (status === 400) return { status: 502, code: "bad_request", error: "Gemini ने अनुरोध स्वीकार नहीं किया (400)। यदि फोटो भेजी है तो दूसरी साफ़ फोटो आज़माएँ।" };
+  if (status >= 500) return { status: 502, code: "upstream_error", error: `Gemini सर्वर में अस्थायी समस्या है (${status})${tried}। कृपया पुनः प्रयास करें।` };
+  return { status: 502, code: "upstream_unknown", error: `AI से उत्तर नहीं मिला (कोड ${status})। कृपया पुनः प्रयास करें।` };
+}
+
+function invalidKeyText() {
+  return { status: 502, code: "invalid_api_key", error: "Gemini API key सही नहीं है या समाप्त हो गई है। Cloudflare में GEMINI_API_KEY जाँचें और नया डिप्लॉय करें।" };
 }
 
 function extractAnswer(data) {
@@ -175,19 +208,58 @@ function extractAnswer(data) {
   return { text, finishReason: cand && cand.finishReason, blockReason: data && data.promptFeedback && data.promptFeedback.blockReason };
 }
 
+// One Gemini call. Never throws. Returns {kind:"http", res, data} | {kind:"timeout"} | {kind:"network", name}.
+async function callGemini(model, apiKey, baseBody, thinkingLevel, timeoutMs) {
+  const url = `${API_BASE}/models/${encodeURIComponent(model)}:generateContent`;
+  const send = async (withThinking) => {
+    const payload = JSON.parse(JSON.stringify(baseBody));
+    if (withThinking && thinkingLevel !== "off") payload.generationConfig.thinkingConfig = { thinkingLevel };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const data = await readJson(res);
+      return { kind: "http", res, data };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    let out = await send(true);
+    // A 400 that blames the thinking setting is retried immediately without it (not counted as a retry).
+    if (out.res.status === 400 && /thinking/i.test(errorInfo(out.data).message)) out = await send(false);
+    return out;
+  } catch (err) {
+    if (err && err.name === "AbortError") return { kind: "timeout" };
+    return { kind: "network", name: String((err && err.name) || "Error") };
+  }
+}
+
+// ---------- POST /api/ai/solve ----------
+
 export async function onRequestPost({ request, env }) {
   const id = newId();
   const started = Date.now();
   const cfg = readConfig(env);
+  const deadline = started + TOTAL_BUDGET_MS;
+  const failReply = (f, extra) => {
+    log("warn", id, "request_failed", { status: f.status, code: f.code, ms: Date.now() - started, ...(extra || {}) });
+    return reply({ error: f.error, code: f.code }, f.status, id);
+  };
 
-  if (!cfg.apiKey) return fail(id, 500, "missing_api_key", "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।");
-  if (!cfg.modelOk) return fail(id, 500, "bad_model_name", "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash");
+  if (!cfg.apiKey) return failReply({ status: 500, code: "missing_api_key", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।" });
+  if (!cfg.modelOk) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash" });
 
   let body;
   try {
     body = await request.json();
   } catch {
-    return fail(id, 400, "bad_json", "अनुरोध पढ़ा नहीं जा सका। कृपया पेज रीफ्रेश करके पुनः प्रयास करें।");
+    return failReply({ status: 400, code: "bad_json", error: "अनुरोध पढ़ा नहीं जा सका। कृपया पेज रीफ्रेश करके पुनः प्रयास करें।" });
   }
 
   const question = String((body && body.question) || "").trim().slice(0, MAX_QUESTION_CHARS);
@@ -196,11 +268,11 @@ export async function onRequestPost({ request, env }) {
   if (body && body.imageBase64) {
     const mimeType = String(body.imageMimeType || "");
     const data = String(body.imageBase64);
-    if (!ALLOWED_MIME.has(mimeType)) return fail(id, 400, "bad_image_type", "केवल PNG, JPEG या WebP फोटो स्वीकार्य है।");
-    if (data.length > MAX_IMAGE_B64_CHARS) return fail(id, 413, "image_too_large", "फोटो बहुत बड़ी है। 4 MB से छोटी फोटो भेजें।");
+    if (!ALLOWED_MIME.has(mimeType)) return failReply({ status: 400, code: "bad_image_type", error: "केवल PNG, JPEG या WebP फोटो स्वीकार्य है।" });
+    if (data.length > MAX_IMAGE_B64_CHARS) return failReply({ status: 413, code: "image_too_large", error: "फोटो बहुत बड़ी है। 4 MB से छोटी फोटो भेजें।" });
     image = { mimeType, data };
   }
-  if (!question && !image) return fail(id, 400, "empty_question", "कृपया पहले प्रश्न लिखें या फोटो जोड़ें।");
+  if (!question && !image) return failReply({ status: 400, code: "empty_question", error: "कृपया पहले प्रश्न लिखें या फोटो जोड़ें।" });
 
   const questionText = question || "फोटो में दिए गए प्रश्न का चरणबद्ध हल बताइए।";
   const contents = buildContents(body.history, questionText, image);
@@ -209,79 +281,125 @@ export async function onRequestPost({ request, env }) {
     contents,
     generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS },
   };
-  const url = `${API_BASE}/models/${encodeURIComponent(cfg.model)}:generateContent`;
-  const meta = { model: cfg.model, subject: subjectKey, turns: contents.length, hasImage: !!image, qLen: question.length, thinking: cfg.thinkingLevel };
-  log("info", id, "request_received", meta);
+  const plan = buildPlan(cfg.model, cfg.fallbacks);
+  log("info", id, "request_received", { model: cfg.model, fallbacks: cfg.fallbacks.length, subject: subjectKey, turns: contents.length, hasImage: !!image, qLen: question.length, thinking: cfg.thinkingLevel });
 
-  const send = async (withThinking) => {
-    const payload = JSON.parse(JSON.stringify(baseBody));
-    if (withThinking && cfg.thinkingLevel !== "off") payload.generationConfig.thinkingConfig = { thinkingLevel: cfg.thinkingLevel };
-    const remaining = Math.max(5000, UPSTREAM_TIMEOUT_MS - (Date.now() - started));
-    return callGemini(url, cfg.apiKey, { method: "POST", body: JSON.stringify(payload) }, remaining);
-  };
+  let last = null; // last failure {kind,status,model,data}
+  let mainLast = null; // last failure that happened on the main (configured) model
+  let attempts = 0;
+  let retries = 0;
 
-  let res;
-  try {
-    res = await send(true);
-    if (res.status === 400) {
-      // A 400 that blames the thinking setting is retried once without it.
-      const peek = await readJson(res.clone());
-      if (/thinking/i.test(errorInfo(peek).message)) {
-        log("warn", id, "retry_without_thinking", { upstreamStatus: 400 });
-        res = await send(false);
+  for (let i = 0; i < plan.length; i++) {
+    const model = plan[i];
+    const remaining = deadline - Date.now();
+    if (attempts > 0 && remaining < MIN_TIME_FOR_RETRY_MS) {
+      log("warn", id, "retry_skipped_no_time", { remainingMs: remaining });
+      break;
+    }
+    attempts++;
+    const t0 = Date.now();
+    const out = await callGemini(model, cfg.apiKey, baseBody, cfg.thinkingLevel, Math.min(ATTEMPT_TIMEOUT_MS, Math.max(3000, remaining - 1000)));
+    const dur = Date.now() - t0;
+
+    // ---- success path (HTTP 200) ----
+    if (out.kind === "http" && out.res.ok) {
+      const { text, finishReason, blockReason } = extractAnswer(out.data);
+      if (text) {
+        log("info", id, "request_ok", { attempts, model, fallback: model !== cfg.model, ms: Date.now() - started, attemptMs: dur, finishReason: finishReason || "STOP", answerChars: text.length });
+        return reply({ answer: text, model, attempts, fallback: model !== cfg.model, ms: Date.now() - started }, 200, id);
+      }
+      // 200 but no text: blocked / empty answers are not retried (a retry would give the same result)
+      if (blockReason || finishReason === "SAFETY" || finishReason === "RECITATION") return failReply({ status: 422, code: "blocked", error: "सुरक्षा कारणों से इस प्रश्न का उत्तर नहीं दिया जा सका। कृपया प्रश्न को दूसरे शब्दों में पूछें।" }, { blockReason, finishReason, attempts });
+      if (finishReason === "MAX_TOKENS") return failReply({ status: 502, code: "max_tokens", error: "उत्तर तैयार होने से पहले सीमा पूरी हो गई। प्रश्न को छोटे भागों में पूछें।" }, { finishReason, attempts });
+      last = { kind: "http", status: 502, model, data: {}, empty: true };
+      log("warn", id, "attempt_empty_answer", { attempt: attempts, model, finishReason: finishReason || "none" });
+    } else if (out.kind === "http") {
+      const info = errorInfo(out.data);
+      const status = out.res.status;
+      last = { kind: "http", status, model, data: out.data, info };
+      log("warn", id, "attempt_failed", { attempt: attempts, model, upstreamStatus: status, upstreamCode: info.status, upstreamReason: info.reason, upstreamMessage: scrub(info.message, cfg.apiKey), attemptMs: dur });
+      // invalid key can never succeed with a retry
+      if (info.reason === "API_KEY_INVALID" || /api key not valid|api key expired|invalid api key/i.test(info.message)) return failReply(invalidKeyText(), { attempts });
+    } else {
+      last = { kind: out.kind, model };
+      log("warn", id, "attempt_failed", { attempt: attempts, model, kind: out.kind, errName: out.name, attemptMs: dur });
+    }
+
+    if (last && model === cfg.model) mainLast = last;
+
+    // ---- decide what to do next ----
+    if (i === plan.length - 1) break; // nothing left to try
+    const status = last.status;
+    const isRetryable = last.kind !== "http" || last.empty || RETRYABLE_STATUS.has(status);
+    const isModelProblem = last.kind === "http" && (status === 404 || (model !== cfg.model && (status === 400 || status === 401 || status === 403)));
+    if (!isRetryable && !isModelProblem) break; // e.g. 400/401/403 on the main model: retrying cannot help
+
+    let delay = 0;
+    let nextIndex = i + 1;
+    if (isModelProblem) {
+      // model unavailable for this key: jump to the next *different* model right away
+      const j = plan.findIndex((m, k) => k > i && m !== model);
+      if (j === -1) break;
+      nextIndex = j;
+    } else {
+      retries++;
+      const suggested = last.kind === "http" ? suggestedDelayMs(out.res.headers, out.data) : 0;
+      if (status === 429 && suggested > MAX_DELAY_MS) {
+        // long quota wait on this model: use another model immediately instead of waiting
+        const j = plan.findIndex((m, k) => k > i && m !== model);
+        if (j === -1) break;
+        nextIndex = j;
+      } else {
+        delay = Math.min(MAX_DELAY_MS, Math.max(backoffMs(retries), suggested));
       }
     }
-  } catch (err) {
-    const aborted = err && err.name === "AbortError";
-    const ms = Date.now() - started;
-    if (aborted) return fail(id, 504, "upstream_timeout", "Gemini से समय पर उत्तर नहीं मिला। कृपया पुनः प्रयास करें।", { ms, ...meta });
-    return fail(id, 502, "network_error", "AI सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।", { ms, errName: String((err && err.name) || "Error") });
+    if (delay > 0 && deadline - Date.now() - delay < MIN_TIME_FOR_RETRY_MS) {
+      log("warn", id, "retry_skipped_no_time", { remainingMs: deadline - Date.now(), delay });
+      break;
+    }
+    log("info", id, "retrying", { nextAttempt: attempts + 1, nextModel: plan[nextIndex], delayMs: delay, retries });
+    if (delay > 0) await sleep(delay);
+    i = nextIndex - 1;
   }
 
-  const data = await readJson(res);
-  const ms = Date.now() - started;
-  if (!res.ok) {
-    const mapped = mapUpstreamError(res.status, data, cfg.model);
-    return fail(id, mapped.status, mapped.code, mapped.error, { ms, upstreamStatus: res.status, upstreamCode: errorInfo(data).status });
-  }
-
-  const { text, finishReason, blockReason } = extractAnswer(data);
-  if (!text) {
-    if (blockReason) return fail(id, 422, "blocked", "सुरक्षा कारणों से इस प्रश्न का उत्तर नहीं दिया जा सका। कृपया प्रश्न को दूसरे शब्दों में पूछें।", { ms, blockReason });
-    if (finishReason === "SAFETY" || finishReason === "RECITATION") return fail(id, 422, "blocked", "इस प्रश्न का उत्तर सुरक्षा नियमों के कारण रोका गया। कृपया दूसरे शब्दों में पूछें।", { ms, finishReason });
-    if (finishReason === "MAX_TOKENS") return fail(id, 502, "max_tokens", "उत्तर तैयार होने से पहले सीमा पूरी हो गई। प्रश्न को छोटे भागों में पूछें।", { ms, finishReason });
-    return fail(id, 502, "empty_answer", "AI ने खाली उत्तर दिया। कृपया दोबारा पूछें।", { ms, finishReason: finishReason || "none" });
-  }
-
-  log("info", id, "request_ok", { ms, upstreamStatus: res.status, finishReason: finishReason || "STOP", answerChars: text.length });
-  return reply({ answer: text, model: cfg.model, ms }, 200, id);
+  // ---- every attempt failed ----
+  // If the last failure was just an unusable fallback model, report the main model's problem instead.
+  const lastIsFallbackModelProblem = last && last.kind === "http" && last.model !== cfg.model && [400, 401, 403, 404].includes(last.status);
+  const shown = lastIsFallbackModelProblem && mainLast ? mainLast : last;
+  const f = shown
+    ? failureText(shown.kind, shown.status, shown.model, attempts)
+    : failureText("http", 502, cfg.model, attempts);
+  return failReply(f, { attempts, lastStatus: last && last.status, lastKind: last && last.kind });
 }
 
-// Health check. GET /api/ai/solve            -> configuration status (no Gemini call)
-//               GET /api/ai/solve?check=1    -> validates key + model via the free "get model" endpoint (no tokens used)
+// ---------- GET /api/ai/solve (health check) ----------
+//   /api/ai/solve            -> configuration status (no Gemini call)
+//   /api/ai/solve?check=1    -> verifies key + main model + fallback models with the free "get model" call (no tokens used)
 export async function onRequestGet({ request, env }) {
   const id = newId();
   const cfg = readConfig(env);
-  const info = { ok: !!cfg.apiKey && cfg.modelOk, hasApiKey: !!cfg.apiKey, model: cfg.model, thinkingLevel: cfg.thinkingLevel };
+  const info = { ok: !!cfg.apiKey && cfg.modelOk, hasApiKey: !!cfg.apiKey, model: cfg.model, fallbackModels: cfg.fallbacks, thinkingLevel: cfg.thinkingLevel, maxRetries: MAX_RETRIES };
   if (!new URL(request.url).searchParams.get("check")) return reply(info, 200, id);
   if (!info.ok) return reply({ ...info, check: "skipped", reason: !cfg.apiKey ? "missing_api_key" : "bad_model_name" }, 200, id);
-  const started = Date.now();
-  try {
-    const res = await callGemini(`${API_BASE}/models/${encodeURIComponent(cfg.model)}`, cfg.apiKey, { method: "GET" }, 15000);
-    const data = await readJson(res);
-    const ms = Date.now() - started;
-    if (res.ok) {
-      log("info", id, "check_ok", { ms });
-      return reply({ ...info, check: "ok", upstreamStatus: res.status, ms }, 200, id);
+  const results = [];
+  for (const m of [cfg.model, ...cfg.fallbacks]) {
+    const t0 = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(`${API_BASE}/models/${encodeURIComponent(m)}`, { method: "GET", headers: { "x-goog-api-key": cfg.apiKey }, signal: controller.signal });
+      const data = await readJson(res);
+      const e = errorInfo(data);
+      results.push({ model: m, ok: res.ok, upstreamStatus: res.status, ms: Date.now() - t0, ...(res.ok ? {} : { reason: e.reason || e.status || "error", message: scrub(e.message, cfg.apiKey) }) });
+    } catch (err) {
+      results.push({ model: m, ok: false, ms: Date.now() - t0, reason: err && err.name === "AbortError" ? "timeout" : "network_error" });
+    } finally {
+      clearTimeout(timer);
     }
-    const mapped = mapUpstreamError(res.status, data, cfg.model);
-    log("warn", id, "check_failed", { ms, upstreamStatus: res.status, code: mapped.code });
-    return reply({ ...info, ok: false, check: "failed", upstreamStatus: res.status, code: mapped.code, error: mapped.error, ms }, 200, id);
-  } catch (err) {
-    const aborted = err && err.name === "AbortError";
-    log("warn", id, "check_error", { aborted });
-    return reply({ ...info, ok: false, check: "failed", code: aborted ? "upstream_timeout" : "network_error" }, 200, id);
   }
+  log("info", id, "check_done", { results: results.map((r) => ({ model: r.model, ok: r.ok, s: r.upstreamStatus })) });
+  const mainOk = results[0] && results[0].ok;
+  return reply({ ...info, ok: !!mainOk, check: mainOk ? "ok" : "failed", models: results }, 200, id);
 }
 
 export const onRequest = () => reply({ error: "Method not allowed", code: "method_not_allowed" }, 405, newId());

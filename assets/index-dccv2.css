@@ -3740,3 +3740,128 @@ footer img { border-color: #2563eb; }
 .dai-page { background: transparent; }
 * { scrollbar-color: rgba(37, 99, 235, 0.5) transparent; }
 ::selection { background: #1d4ed8; color: #fff; }
+
+/* =====================================================================
+   QUESTION UI — NEW CARD DESIGN (v6): each question is its own card
+   ===================================================================== */
+.dcc-q [class*="divide-y"] {
+  display: flex; flex-direction: column; gap: 1rem; padding: 1rem; background: transparent;
+}
+.dcc-q [class*="divide-y"] > div {
+  position: relative; overflow: hidden; background: #ffffff; border: 1px solid var(--q-bd); border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(2, 6, 23, 0.05), 0 14px 30px -20px rgba(2, 6, 23, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.dark .dcc-q [class*="divide-y"] > div { background: #0a0f1c; }
+.dcc-q [class*="divide-y"] > div::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: linear-gradient(90deg, #05070d 0%, #1d4ed8 60%, #60a5fa 100%);
+}
+.dcc-q [class*="divide-y"] > div:hover {
+  background: #ffffff; transform: translateY(-2px); border-color: #60a5fa;
+  box-shadow: 0 2px 4px rgba(2, 6, 23, 0.06), 0 22px 40px -22px rgba(29, 78, 216, 0.55);
+}
+.dark .dcc-q [class*="divide-y"] > div:hover { background: #0a0f1c; border-color: #3b82f6; }
+
+/* "Q01." becomes a black badge, year becomes a soft blue chip */
+.dcc-q [class*="divide-y"] h4 > span.font-mono-num {
+  display: inline-block; margin-right: 0.6rem; padding: 0.12rem 0.65rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em;
+  color: #ffffff; background: #05070d; border-radius: 9999px; vertical-align: 1px;
+}
+.dark .dcc-q [class*="divide-y"] h4 > span.font-mono-num { color: #05070d; background: #93c5fd; }
+.dcc-q [class*="divide-y"] h4 + span {
+  padding: 0.2rem 0.65rem; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9999px; font-weight: 600;
+}
+.dark .dcc-q [class*="divide-y"] h4 + span { color: #93c5fd; background: rgba(59, 130, 246, 0.14); border-color: #1e3a8a; }
+.dcc-q [class*="divide-y"] h4 { font-size: 1.02rem; line-height: 1.55; }
+
+/* options: roomy rounded rows with an A/B/C/D badge */
+.dcc-q [class*="divide-y"] button[class*="text-left"] {
+  padding: 0.7rem 0.9rem; border-width: 1.5px; border-radius: 0.95rem; font-size: 0.93rem;
+  box-shadow: none; transition: border-color 0.15s, background-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.dcc-q [class*="divide-y"] button[class*="text-left"]:not(:disabled):hover {
+  transform: translateY(-1px); border-color: #2563eb; background: #eff6ff; box-shadow: 0 8px 18px -12px rgba(29, 78, 216, 0.7);
+}
+.dark .dcc-q [class*="divide-y"] button[class*="text-left"]:not(:disabled):hover { background: rgba(59, 130, 246, 0.16); }
+.dcc-q [class*="divide-y"] button[class*="text-left"] > span > span.font-mono-num {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2.15rem; height: 1.55rem; padding: 0 0.4rem;
+  font-size: 0.74rem; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.55rem;
+}
+.dark .dcc-q [class*="divide-y"] button[class*="text-left"] > span > span.font-mono-num { color: #93c5fd; background: rgba(59, 130, 246, 0.14); border-color: #1e3a8a; }
+.dcc-q [class*="divide-y"] button[class*="border-emerald"] > span > span.font-mono-num { color: #fff; background: #059669; border-color: #059669; }
+.dcc-q [class*="divide-y"] button[class*="border-rose"] > span > span.font-mono-num { color: #fff; background: #e11d48; border-color: #e11d48; }
+
+/* answer / explanation strip */
+.dcc-q [class*="divide-y"] [class*="pt-1"][class*="justify-between"] {
+  padding: 0.7rem 0.95rem; background: #f4f8ff; border: 1px solid #dbeafe; border-radius: 0.9rem;
+}
+.dark .dcc-q [class*="divide-y"] [class*="pt-1"][class*="justify-between"] { background: rgba(59, 130, 246, 0.1); border-color: #1e3a8a; }
+.dcc-q [class*="divide-y"] [class*="pt-1"] button[class*="font-semibold"] {
+  padding: 0.3rem 0.75rem; color: #fff; background: linear-gradient(135deg, #05070d, #1d4ed8); border-radius: 9999px;
+}
+.dcc-q [class*="divide-y"] [class*="pt-1"] button[class*="font-semibold"] * { color: #fff; }
+.dcc-q [class*="divide-y"] [class*="pt-1"] button[class*="font-semibold"]:hover { text-decoration: none; filter: brightness(1.15); }
+
+/* summary bar on top of the list */
+.dcc-q > div:first-child { background: #05070d; border-color: #05070d; color: #e2e8f0; }
+.dcc-q > div:first-child [class*="text-slate-"], .dcc-q > div:first-child span { color: #cbd5e1; }
+.dcc-q > div:first-child [class*="text-emerald"] { color: #34d399; }
+.dcc-q > div:first-child button { background: #0b1220; border-color: #1e3a8a; color: #bfdbfe; }
+.dcc-q > div:first-child button:hover { border-color: #60a5fa; }
+.dcc-q > div:first-child [class*="font-mono-num"] { color: #fff; }
+
+@media (max-width: 640px) {
+  .dcc-q [class*="divide-y"] { padding: 0.65rem; gap: 0.75rem; }
+  .dcc-q [class*="divide-y"] > div { border-radius: 1rem; }
+}
+
+/* =====================================================================
+   v7 — header scrolls away on Dashboard + DCC AI; DCC AI top row merged into the AI bar
+   ===================================================================== */
+.dcc-page-dashboard header[class*="sticky"], .dcc-page-ai header[class*="sticky"] { position: static; }
+
+.dai-page { padding-top: 0.6rem; }
+@media (min-width: 640px) { .dai-page { padding-top: 0.9rem; } }
+.dai-layout { margin-top: 0; }
+.dai-side { top: 0.75rem; height: calc(100dvh - var(--dai-hdr) - 2rem); }
+.dai-row { scroll-margin-top: 1rem; }
+.dai-main { min-height: calc(100dvh - var(--dai-hdr) - 2.4rem - var(--dai-nav)); }
+
+.dai-bar { flex-wrap: nowrap; }
+.dai-bar-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; flex-shrink: 0; }
+.dai-bar-actions > .no-print { display: inline-flex; }
+.dai-act {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; height: 2.15rem; padding: 0 0.65rem;
+  font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--dai-tx); background: none;
+  border: 1px solid var(--dai-bd); border-radius: 0.6rem;
+}
+.dai-act:hover { background: var(--dai-hover); border-color: #2563eb; }
+.dai-act-accent { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.dark .dai-act-accent { color: #93c5fd; background: rgba(59, 130, 246, 0.16); border-color: #1e3a8a; }
+.dai-act-txt { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.dai-bar-actions button[class*="inline-flex"][class*="text-xs"] {
+  height: 2.15rem; padding: 0 0.6rem; gap: 0; color: var(--dai-tx); background: none; border: 1px solid var(--dai-bd); border-radius: 0.6rem;
+}
+.dai-bar-actions button[class*="inline-flex"][class*="text-xs"]:hover { background: var(--dai-hover); border-color: #2563eb; }
+.dai-bar-new { height: 2.15rem; background: var(--dai-grad); color: #fff; border: 0; padding: 0 0.85rem; box-shadow: 0 6px 14px -8px rgba(29, 78, 216, 0.7); }
+.dai-bar-new:hover:not(:disabled) { background: var(--dai-grad); filter: brightness(1.12); }
+
+@media (max-width: 1023px) { .dai-act-txt { display: none; } .dai-act { padding: 0 0.6rem; } }
+@media (max-width: 767px) {
+  .dai-page { padding-top: 0.5rem; }
+  .dai-bar { gap: 0.4rem; padding: 0.55rem 0.6rem; }
+  .dai-bar-title span { display: none; }
+  .dai-bar-actions { gap: 0.3rem; }
+  .dai-act, .dai-bar-actions button[class*="inline-flex"][class*="text-xs"], .dai-bar-new { height: 2.05rem; padding: 0 0.5rem; }
+  .dai-bar-new span { display: none; }
+  .dai-main { min-height: calc(100dvh - var(--dai-hdr) - 1.6rem - var(--dai-nav)); }
+}
+
+/* =====================================================================
+   v8 — DCC AI page shows ONLY the AI display (no site header, no bottom nav, no footer)
+   ===================================================================== */
+.dcc-ai-page { --dai-hdr: 0rem; --dai-nav: 0rem; padding-bottom: 0; }
+.dcc-ai-page header[class*="sticky"], .dcc-ai-page nav[class*="fixed bottom-0"], .dcc-ai-page footer { display: none; }
+.dcc-ai-page .dai-page { padding-top: max(0.6rem, env(safe-area-inset-top, 0px)); }
+@media (min-width: 640px) { .dcc-ai-page .dai-page { padding-top: 0.9rem; } }

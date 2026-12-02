@@ -57434,7 +57434,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		setIsLoading(true);
 		const controller = new AbortController();
 		const startedAt = Date.now();
-		const timeoutId = window.setTimeout(() => controller.abort(), 6e4);
+		const timeoutId = window.setTimeout(() => controller.abort(), 8e4);
 		try {
 			const requestBody = JSON.stringify({
 				question: trimmed,
@@ -57443,26 +57443,18 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 				imageMimeType: imagePayload?.mimeType,
 				history: historyPayload
 			});
-			let response;
-			let raw = "";
+			const response = await fetch("/api/ai/solve", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				signal: controller.signal,
+				body: requestBody
+			});
+			const raw = await response.text();
 			let data = {};
-			for (let attempt = 0; attempt < 2; attempt++) {
-				if (attempt > 0) await new Promise((r) => window.setTimeout(r, 1200));
-				response = await fetch("/api/ai/solve", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					signal: controller.signal,
-					body: requestBody
-				});
-				raw = await response.text();
+			if (raw) try {
+				data = JSON.parse(raw);
+			} catch {
 				data = {};
-				if (raw) try {
-					data = JSON.parse(raw);
-				} catch {
-					data = {};
-				}
-				if (response.ok && data.answer) break;
-				if (!(response.status === 503 && Date.now() - startedAt < 2e4) || attempt === 1) break;
 			}
 			if (!response.ok || !data.answer) {
 				const looksHtml = /^\s*</.test(raw);
@@ -57503,6 +57495,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	const handleKeyDown = (e) => {
 		if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
 			e.preventDefault();
+			if (e.repeat) return;
 			submitQuestion();
 		}
 	};
@@ -57523,25 +57516,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	return daiH("section", {
 		id: "dcc-ai",
 		className: "no-print dai-page flex-1"
-	}, daiH("div", { className: "dai-top" }, daiH("div", { className: "dai-top-left" }, daiH("button", {
-		type: "button",
-		onClick: onBackToDashboard,
-		className: "dai-pill"
-	}, daiH(ArrowLeft, { className: "w-4 h-4" }), daiH("span", null, "डैशबोर्ड पर वापस")), onReturnToChapter && returnChapterLabel && daiH("button", {
-		type: "button",
-		onClick: onReturnToChapter,
-		className: "dai-pill dai-pill-accent"
-	}, daiH(BookOpen, { className: "w-4 h-4" }), daiH("span", { className: "dai-trunc" }, returnChapterLabel, " पर लौटें"))), daiH("div", { className: "dai-top-right" }, daiH(ShareButton, {
-		title: "DCC AI — 12वीं बोर्ड प्रश्न एवं संदेह समाधान",
-		description: "DCC CLASSES के AI से हिंदी, English, Physics, Chemistry, Biology और Maths के किसी भी प्रश्न का हल पूछें।",
-		variant: "compact",
-		label: "AI पेज शेयर करें"
-	}), daiH("button", {
-		type: "button",
-		onClick: onToggleTheme,
-		"aria-label": "थीम बदलें",
-		className: "dai-pill"
-	}, isDark ? daiH(Sun, { className: "w-3.5 h-3.5" }) : daiH(Moon, { className: "w-3.5 h-3.5" }), daiH("span", null, isDark ? "लाइट मोड" : "डार्क मोड")))), daiH("div", { className: "dai-layout" }, sidebarOpen && daiH("div", {
+	}, daiH("div", { className: "dai-layout" }, sidebarOpen && daiH("div", {
 		className: "dai-backdrop",
 		onClick: () => setSidebarOpen(false)
 	}), daiH("aside", { className: `dai-side${sidebarOpen ? " open" : ""}${sideCollapsed ? " collapsed" : ""}` }, daiH("div", { className: "dai-side-head" }, logoImg("dai-logo-sm"), daiH("div", { className: "dai-side-title" }, daiH("strong", null, "DCC AI"), daiH("span", null, "Anshu Sir · DCC Classes")), daiH("button", {
@@ -57581,12 +57556,35 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		onClick: toggleSide,
 		"aria-label": "चैट इतिहास खोलें/बंद करें",
 		title: "चैट इतिहास"
-	}, daiH(Menu, { className: "w-5 h-5" })), logoImg("dai-logo-xs"), daiH("div", { className: "dai-bar-title" }, daiH("strong", null, "DCC AI"), daiH("span", null, "प्रश्न एवं संदेह समाधान कक्ष")), daiH("button", {
+	}, daiH(Menu, { className: "w-5 h-5" })), logoImg("dai-logo-xs"), daiH("div", { className: "dai-bar-title" }, daiH("strong", null, "DCC AI"), daiH("span", null, "प्रश्न एवं संदेह समाधान कक्ष")), daiH("div", { className: "dai-bar-actions" }, daiH("button", {
+		type: "button",
+		onClick: onBackToDashboard,
+		className: "dai-act",
+		title: "डैशबोर्ड पर वापस",
+		"aria-label": "डैशबोर्ड पर वापस"
+	}, daiH(ArrowLeft, { className: "w-4 h-4" }), daiH("span", { className: "dai-act-txt" }, "डैशबोर्ड")), onReturnToChapter && returnChapterLabel && daiH("button", {
+		type: "button",
+		onClick: onReturnToChapter,
+		className: "dai-act dai-act-accent",
+		title: `${returnChapterLabel} पर लौटें`,
+		"aria-label": `${returnChapterLabel} पर लौटें`
+	}, daiH(BookOpen, { className: "w-4 h-4" }), daiH("span", { className: "dai-act-txt dai-trunc" }, "अध्याय पर लौटें")), daiH(ShareButton, {
+		title: "DCC AI — 12वीं बोर्ड प्रश्न एवं संदेह समाधान",
+		description: "DCC CLASSES के AI से हिंदी, English, Physics, Chemistry, Biology और Maths के किसी भी प्रश्न का हल पूछें।",
+		variant: "compact",
+		label: ""
+	}), daiH("button", {
+		type: "button",
+		onClick: onToggleTheme,
+		className: "dai-act",
+		title: isDark ? "लाइट मोड" : "डार्क मोड",
+		"aria-label": "थीम बदलें"
+	}, isDark ? daiH(Sun, { className: "w-4 h-4" }) : daiH(Moon, { className: "w-4 h-4" })), daiH("button", {
 		type: "button",
 		onClick: startNewChat,
 		disabled: isLoading,
 		className: "dai-bar-new"
-	}, daiH(DaiPlusIcon, null), daiH("span", null, "नई चैट"))), daiH("div", { className: "dai-content" }, messages.length === 0 ? daiH("div", { className: "dai-empty" }, logoImg("dai-logo-xl"), daiH("h1", { className: "dai-hello" }, "नमस्ते! मैं DCC AI हूँ"), daiH("p", { className: "dai-sub" }, "Hindi, English, Physics, Chemistry, Biology या Maths का कोई भी प्रश्न पूछिए या प्रश्न की फोटो जोड़िए — मैं चरणबद्ध उत्तर दूँगा।"), daiH("div", { className: "dai-quick" }, QUICK_PROMPTS.map((item) => daiH("button", {
+	}, daiH(DaiPlusIcon, null), daiH("span", null, "नई चैट")))), daiH("div", { className: "dai-content" }, messages.length === 0 ? daiH("div", { className: "dai-empty" }, logoImg("dai-logo-xl"), daiH("h1", { className: "dai-hello" }, "नमस्ते! मैं DCC AI हूँ"), daiH("p", { className: "dai-sub" }, "Hindi, English, Physics, Chemistry, Biology या Maths का कोई भी प्रश्न पूछिए या प्रश्न की फोटो जोड़िए — मैं चरणबद्ध उत्तर दूँगा।"), daiH("div", { className: "dai-quick" }, QUICK_PROMPTS.map((item) => daiH("button", {
 		key: item.label,
 		type: "button",
 		disabled: isLoading,
@@ -59427,7 +59425,7 @@ function App() {
 		return ALL_CHAPTERS.find((c) => c.id === aiReturnChapterId);
 	}, [aiReturnChapterId]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen flex flex-col overflow-x-clip pb-16 md:pb-0 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors" + (activePage === "ai" ? " dcc-ai-page" : ""),
+		className: "min-h-screen flex flex-col overflow-x-clip pb-16 md:pb-0 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors" + " dcc-page-" + activePage + (activePage === "ai" ? " dcc-ai-page" : ""),
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Header, {
 				activePage,
