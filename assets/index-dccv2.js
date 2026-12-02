@@ -57434,7 +57434,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 		setIsLoading(true);
 		const controller = new AbortController();
 		const startedAt = Date.now();
-		const timeoutId = window.setTimeout(() => controller.abort(), 8e4);
+		const timeoutId = window.setTimeout(() => controller.abort(), 35e3);
 		try {
 			const requestBody = JSON.stringify({
 				question: trimmed,

@@ -13,22 +13,22 @@
 // Logs: one JSON line per event (request id, attempt, model, status, duration, Gemini's own error message
 // after key-scrubbing). The API key, the student's question, answers and images are NEVER logged.
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
-const DEFAULT_FALLBACKS = ["gemini-3.7-flash", "gemini-3.1-flash-lite"];
+const DEFAULT_MODEL = "gemini-3.1-flash-lite";
+const DEFAULT_FALLBACKS = ["gemini-3.8-flash"];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
-const MAX_RETRIES = 3; // retries after the first attempt => at most 4 Gemini calls per question
-const TOTAL_BUDGET_MS = 55000; // whole request; frontend waits 80 s so our Hindi error always arrives first
-const ATTEMPT_TIMEOUT_MS = 28000; // one Gemini call
-const MIN_TIME_FOR_RETRY_MS = 6000; // do not start another attempt with less than this left
-const BASE_DELAY_MS = 1000;
-const MAX_DELAY_MS = 8000;
+const MAX_RETRIES = 1; // one fallback attempt; avoids multiplying quota usage
+const TOTAL_BUDGET_MS = 26000; // keep comfortably below common edge/client timeouts
+const ATTEMPT_TIMEOUT_MS = 11000; // one upstream call
+const MIN_TIME_FOR_RETRY_MS = 3000;
+const BASE_DELAY_MS = 700;
+const MAX_DELAY_MS = 1200;
 
 const MAX_QUESTION_CHARS = 4000;
 const MAX_HISTORY_TURNS = 8;
 const MAX_HISTORY_CHARS = 3000;
 const MAX_IMAGE_B64_CHARS = 6000000; // ~4.4 MB image
-const MAX_OUTPUT_TOKENS = 8192; // thinking + answer
+const MAX_OUTPUT_TOKENS = 3072; // balanced answer length and lower latency
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
 const THINKING_LEVELS = new Set(["low", "medium", "high"]);
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
@@ -89,9 +89,9 @@ function readConfig(env) {
 
 // Attempt plan: first try + MAX_RETRIES retries. Retries 1.. stay on the main model once, then use fallbacks.
 function buildPlan(model, fallbacks) {
-  const fb1 = fallbacks[0] || model;
-  const fb2 = fallbacks[1] || fallbacks[0] || model;
-  return [model, model, fb1, fb2].slice(0, MAX_RETRIES + 1);
+  // One request to the primary model, then at most one distinct fallback.
+  // Repeating the same rate-limited model usually burns time and quota without helping.
+  return [model, ...fallbacks.filter((m) => m !== model)].slice(0, MAX_RETRIES + 1);
 }
 
 // ---------- prompt + contents ----------
