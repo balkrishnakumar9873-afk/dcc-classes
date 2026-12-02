@@ -1,25 +1,39 @@
-# DCC CLASSES – AI update deployment notes
+# DCC CLASSES — AI backend deployment
 
-## What changed
-- Preserved the existing website HTML, CSS, images, and AI UI.
-- Set the default primary model to `gemini-3.1-flash-lite` (the higher RPM model shown in your AI Studio screenshot).
-- Set `gemini-3.8-flash` as the single fallback model.
-- Limited each student request to at most two upstream model calls (primary + one fallback), instead of up to four calls.
-- Reduced the backend request budget to 26 seconds and per-model timeout to 11 seconds to avoid long waits and edge cancellations.
-- Reduced maximum generated output tokens to 3072 to control latency and usage.
-- Reduced the frontend abort timeout to 35 seconds.
+## API route
+- `POST /api/ai/solve` — asks the AI and returns `{ answer, model, provider, fallback, requestId }`.
+- `GET /api/ai/solve` — reports which provider keys are configured (never returns key values).
+- `GET /api/ai/solve?check=1` — checks configured Gemini model availability without generating tokens.
 
-## Cloudflare Pages environment variables
-Keep `GEMINI_API_KEY` as a Secret. Do not put it in GitHub or frontend code.
-Set these Production variables:
+## Provider order
+1. Gemini primary model: `GEMINI_MODEL` (default `gemini-3.1-flash-lite`).
+2. Gemini fallback model(s): `GEMINI_FALLBACK_MODELS` (default `gemini-3.8-flash`).
+3. Groq text fallback: `GROQ_MODEL` (default `llama-3.3-70b-versatile`).
+
+Groq is attempted only after Gemini fails and only for text questions. The configured Groq model is text-only, so image questions remain on Gemini. Provider quotas and rate limits still apply; fallback does not guarantee uninterrupted service or 500 simultaneous instant answers.
+
+## Cloudflare Pages → Settings → Variables and secrets → Production
+Keep these as **Secret**:
+- `GEMINI_API_KEY`
+- `GROQ_API_KEY`
+
+Optional **Text** variables:
 - `GEMINI_MODEL` = `gemini-3.1-flash-lite`
 - `GEMINI_FALLBACK_MODELS` = `gemini-3.8-flash`
 - `GEMINI_THINKING_LEVEL` = `low`
+- `GROQ_MODEL` = `llama-3.3-70b-versatile`
 
-If `GEMINI_FALLBACK_MODELS` is already present, edit it; do not create a duplicate. After saving variables, create a new Production deployment.
+Do not put API keys in frontend JavaScript, HTML, GitHub, or screenshots.
 
-## Important capacity limitation
-This update reduces avoidable retries and chooses the higher-RPM model shown in the supplied AI Studio screenshot. It does NOT create a shared global queue or raise Google's quota. With a 15 RPM free-tier limit, 500 students cannot all receive immediate answers if they submit together. A true shared queue needs a shared Cloudflare service (for example Durable Objects/Queues) and its own binding/configuration; API provider quotas still apply. Do not promise 500 simultaneous instant answers on the free tier.
+## Important Cloudflare token note
+`CLOUDFLARE_API_TOKEN` is an account-management/deployment credential. This Pages runtime backend does not need it. Do **not** store a Pages Write token as a production application variable. Remove `CLOUDFLARE_API_TOKEN` from this Pages project's Variables and secrets. If using CI/CD later, store a narrowly scoped token in the CI provider's encrypted secrets instead. `CLOUDFLARE_ACCOUNT_ID` is also not needed by this AI route.
 
-## Validation
-Run `node --check functions/api/ai/solve.js` and `node --check assets/index-dccv2.js`. Then test one prompt, two devices at once, a follow-up prompt, and an image prompt. Check Cloudflare Pages Function logs for upstream status and request ID.
+## Deploy and test
+1. Commit/upload this ZIP's project files to the `dcc-classes` GitHub repository, preserving the existing project root.
+2. Ensure Cloudflare Pages builds the Vite project as configured (output directory `dist`) and deploys the `functions/` directory from the repository root.
+3. Confirm `GEMINI_API_KEY` and `GROQ_API_KEY` are set as Secrets in the Production environment; save and trigger a new deployment.
+4. Open `/api/ai/solve` on the live site. It should return JSON with `hasApiKey` and `hasGroqApiKey` booleans, not the secrets.
+5. Test a normal text question, a follow-up question, and an image question. Check Pages → Logs/Functions for request IDs and provider events.
+
+## Capacity note
+This is provider fallback, not a shared request queue. Actual concurrency depends on Cloudflare limits and the Gemini/Groq account quotas. Do not promise 500 concurrent instant responses on free tiers.

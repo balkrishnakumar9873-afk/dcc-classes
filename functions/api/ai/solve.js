@@ -5,6 +5,8 @@
 //   GEMINI_MODEL            (optional, default "gemini-3.8-flash")
 //   GEMINI_FALLBACK_MODELS  (optional, comma separated; default "gemini-3.7-flash,gemini-3.1-flash-lite"; "off" disables)
 //   GEMINI_THINKING_LEVEL   (optional: low | medium | high | off — default "low")
+//   GROQ_API_KEY            (optional secret; used as text-only provider fallback)
+//   GROQ_MODEL              (optional; default "llama-3.3-70b-versatile")
 //
 // Reliability: Gemini sometimes answers 503 ("high demand") or 429. Such errors, timeouts and network
 // failures are retried at most MAX_RETRIES (3) times with exponential backoff (~1 s, 2 s, 4 s + jitter).
@@ -16,6 +18,8 @@
 const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const DEFAULT_FALLBACKS = ["gemini-3.8-flash"];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
 
 const MAX_RETRIES = 1; // one fallback attempt; avoids multiplying quota usage
 const TOTAL_BUDGET_MS = 26000; // keep comfortably below common edge/client timeouts
@@ -84,7 +88,9 @@ function readConfig(env) {
   fallbacks = fallbacks.filter((m, i) => m !== model && fallbacks.indexOf(m) === i);
   const rawLevel = String((env && env.GEMINI_THINKING_LEVEL) || "low").trim().toLowerCase();
   const thinkingLevel = THINKING_LEVELS.has(rawLevel) ? rawLevel : rawLevel === "off" ? "off" : "low";
-  return { apiKey, model, modelOk: validModel(model), fallbacks, thinkingLevel };
+  const groqApiKey = String((env && env.GROQ_API_KEY) || "").trim().replace(/^['"`]+|['"`]+$/g, "");
+  const groqModel = normalizeModel(env && env.GROQ_MODEL) || DEFAULT_GROQ_MODEL;
+  return { apiKey, model, modelOk: validModel(model), fallbacks, thinkingLevel, groqApiKey, groqModel, groqModelOk: validModel(groqModel) };
 }
 
 // Attempt plan: first try + MAX_RETRIES retries. Retries 1.. stay on the main model once, then use fallbacks.
@@ -240,6 +246,39 @@ async function callGemini(model, apiKey, baseBody, thinkingLevel, timeoutMs) {
   }
 }
 
+// ---------- Groq text-only fallback ----------
+// Groq uses an OpenAI-compatible chat-completions endpoint. The configured default
+// (llama-3.3-70b-versatile) is a production text model; image questions stay on Gemini.
+function buildGroqMessages(contents, subjectLabel) {
+  const messages = [{ role: "system", content: buildSystemPrompt(subjectLabel) }];
+  for (const turn of contents) {
+    const content = (turn.parts || []).filter((part) => typeof part.text === "string").map((part) => part.text).join("\n").trim();
+    if (!content) continue;
+    messages.push({ role: turn.role === "model" ? "assistant" : "user", content });
+  }
+  return messages;
+}
+
+async function callGroq(apiKey, model, messages) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 11000);
+  try {
+    const res = await fetch(GROQ_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages, max_completion_tokens: MAX_OUTPUT_TOKENS, temperature: 0.3 }),
+      signal: controller.signal,
+    });
+    const data = await readJson(res);
+    const answer = String(data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
+    return { ok: res.ok && !!answer, status: res.status, answer, data };
+  } catch (err) {
+    return { ok: false, kind: err && err.name === "AbortError" ? "timeout" : "network", status: 0 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ---------- POST /api/ai/solve ----------
 
 export async function onRequestPost({ request, env }) {
@@ -252,8 +291,8 @@ export async function onRequestPost({ request, env }) {
     return reply({ error: f.error, code: f.code }, f.status, id);
   };
 
-  if (!cfg.apiKey) return failReply({ status: 500, code: "missing_api_key", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।" });
-  if (!cfg.modelOk) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash" });
+  if (!cfg.apiKey && !cfg.groqApiKey) return failReply({ status: 500, code: "missing_api_keys", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY या GROQ_API_KEY (Secret) जोड़ें और नया डिप्लॉय करें।" });
+  if (cfg.apiKey && !cfg.modelOk && !cfg.groqApiKey) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। Cloudflare Pages में मॉडल का नाम जाँचें।" });
 
   let body;
   try {
@@ -281,7 +320,7 @@ export async function onRequestPost({ request, env }) {
     contents,
     generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS },
   };
-  const plan = buildPlan(cfg.model, cfg.fallbacks);
+  const plan = cfg.apiKey && cfg.modelOk ? buildPlan(cfg.model, cfg.fallbacks) : [];
   log("info", id, "request_received", { model: cfg.model, fallbacks: cfg.fallbacks.length, subject: subjectKey, turns: contents.length, hasImage: !!image, qLen: question.length, thinking: cfg.thinkingLevel });
 
   let last = null; // last failure {kind,status,model,data}
@@ -362,6 +401,22 @@ export async function onRequestPost({ request, env }) {
     i = nextIndex - 1;
   }
 
+  // ---- provider fallback: Gemini -> Groq (text questions only) ----
+  // Do not send image payloads to this text-only model. Never expose either key to the browser.
+  if (cfg.groqApiKey && cfg.groqModelOk && !image) {
+    const groqStarted = Date.now();
+    log("info", id, "groq_fallback_started", { model: cfg.groqModel });
+    const groq = await callGroq(cfg.groqApiKey, cfg.groqModel, buildGroqMessages(contents, SUBJECTS[subjectKey]));
+    if (groq.ok) {
+      log("info", id, "request_ok", { provider: "groq", model: cfg.groqModel, fallback: true, ms: Date.now() - started, providerMs: Date.now() - groqStarted, answerChars: groq.answer.length });
+      return reply({ answer: groq.answer, model: cfg.groqModel, provider: "groq", fallback: true, attempts: attempts + 1, ms: Date.now() - started }, 200, id);
+    }
+    const groqMessage = groq.data && groq.data.error && groq.data.error.message;
+    log("warn", id, "groq_fallback_failed", { model: cfg.groqModel, status: groq.status || 0, kind: groq.kind || "http", message: scrub(groqMessage, cfg.groqApiKey), ms: Date.now() - groqStarted });
+  } else if (cfg.groqApiKey && image) {
+    log("info", id, "groq_fallback_skipped_image", { reason: "configured Groq fallback model is text-only" });
+  }
+
   // ---- every attempt failed ----
   // If the last failure was just an unusable fallback model, report the main model's problem instead.
   const lastIsFallbackModelProblem = last && last.kind === "http" && last.model !== cfg.model && [400, 401, 403, 404].includes(last.status);
@@ -378,9 +433,10 @@ export async function onRequestPost({ request, env }) {
 export async function onRequestGet({ request, env }) {
   const id = newId();
   const cfg = readConfig(env);
-  const info = { ok: !!cfg.apiKey && cfg.modelOk, hasApiKey: !!cfg.apiKey, model: cfg.model, fallbackModels: cfg.fallbacks, thinkingLevel: cfg.thinkingLevel, maxRetries: MAX_RETRIES };
+  const info = { ok: (!!cfg.apiKey && cfg.modelOk) || (!!cfg.groqApiKey && cfg.groqModelOk), hasApiKey: !!cfg.apiKey, model: cfg.model, fallbackModels: cfg.fallbacks, hasGroqApiKey: !!cfg.groqApiKey, groqModel: cfg.groqModel, thinkingLevel: cfg.thinkingLevel, maxRetries: MAX_RETRIES };
   if (!new URL(request.url).searchParams.get("check")) return reply(info, 200, id);
-  if (!info.ok) return reply({ ...info, check: "skipped", reason: !cfg.apiKey ? "missing_api_key" : "bad_model_name" }, 200, id);
+  if (!info.ok) return reply({ ...info, check: "skipped", reason: !cfg.apiKey && !cfg.groqApiKey ? "missing_api_keys" : "bad_model_name" }, 200, id);
+  if (!cfg.apiKey) return reply({ ...info, check: "groq_only", models: [] }, 200, id);
   const results = [];
   for (const m of [cfg.model, ...cfg.fallbacks]) {
     const t0 = Date.now();
