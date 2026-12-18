@@ -52,6 +52,33 @@ const SUBJECTS = {
   music: "संगीत (Music)",
 };
 
+// ---------- fixed-fact replies (same facts, different wording every time) ----------
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+const LOCATION_REPLIES = [
+  "DCC Classes (DCC Coaching) का पता है: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत।\n\nEnglish: DCC Classes is located at Manjora Bazar, opposite the hospital, Madhepura, Bihar, India.",
+  "आप DCC Classes तक पहुँचना चाहते हैं तो मधेपुरा (बिहार) के मंजौरा बाजार में आइए — यह अस्पताल के ठीक सामने है।\n\nEnglish: You will find DCC Classes at Manjora Bazar, directly opposite the hospital, in Madhepura, Bihar, India.",
+  "DCC Coaching मंजौरा बाजार, मधेपुरा, बिहार, भारत में स्थित है, अस्पताल के सामने। आपका स्वागत है! 😊\n\nEnglish: DCC Coaching is at Manjora Bazar, Madhepura, Bihar, India — right in front of the hospital.",
+  "लोकेशन नोट कर लीजिए: DCC CLASSES, मंजौरा बाजार (अस्पताल के सामने), मधेपुरा, बिहार, भारत।\n\nEnglish: Location — DCC CLASSES, Manjora Bazar (opposite the hospital), Madhepura, Bihar, India.",
+  "हमारी DCC Classes मधेपुरा, बिहार के मंजौरा बाजार में है। अस्पताल के सामने देखिए, वहीं मिल जाएगी।\n\nEnglish: Our DCC Classes center sits in Manjora Bazar, Madhepura, Bihar, India, opposite the hospital.",
+  "पता: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत — यही DCC Classes (DCC Coaching) का पता है।\n\nEnglish: The address of DCC Classes (DCC Coaching) is Manjora Bazar, opposite the hospital, Madhepura, Bihar, India.",
+];
+
+const BALKRISHN_REPLIES = [
+  "बालकृष्ण यादव (Balkrishn Yadav) Anshu Sir के बहुत ही नज़दीकी विद्यार्थियों में से एक हैं। वे Anshu Sir का सोशल मीडिया संभालते हैं — जैसे वेबसाइट अपडेट करना और किसी भी glitch को ठीक करना। वे एक Software Engineer हैं और Cyber Security में भी काम करते हैं।",
+  "Balkrishn Yadav, Anshu Sir के बहुत करीबी students में से हैं। Sir का social media और वेबसाइट अपडेट का काम वही देखते हैं, और कोई technical glitch आए तो उसे सुलझाते हैं। पेशे से वे Software Engineer हैं और Cyber Security की भी अच्छी समझ रखते हैं।",
+  "आप बालकृष्ण यादव के बारे में पूछ रहे हैं? वे Anshu Sir के बेहद नज़दीकी विद्यार्थी हैं और Sir का सोशल मीडिया संभालते हैं, यानी वेबसाइट को अपडेट रखना और glitches ठीक करना। साथ ही वे Software Engineer हैं और Cyber Security भी जानते हैं।",
+  "Balkrishn Yadav Anshu Sir के काफ़ी क़रीबी student हैं। DCC CLASSES की वेबसाइट अपडेट करना, सोशल मीडिया चलाना और glitch आने पर उसे ठीक करना — ये ज़िम्मेदारियाँ वे निभाते हैं। वे Software Engineer होने के साथ-साथ Cyber Security में भी दक्ष हैं।",
+  "बालकृष्ण यादव एक Software Engineer हैं, जो Cyber Security भी देखते हैं। वे Anshu Sir के बहुत नज़दीकी विद्यार्थी हैं और Sir का social media handle करते हैं, जिसमें वेबसाइट अपडेट और तकनीकी glitches ठीक करना शामिल है।",
+  "Balkrishn Yadav के बारे में संक्षेप में: Anshu Sir के बहुत ही निकट के विद्यार्थी, Sir के सोशल मीडिया और वेबसाइट अपडेट के प्रभारी, glitch-fixer, और पेशे से Software Engineer जिन्हें Cyber Security का भी ज्ञान है।",
+];
+
+const CREATOR_REPLIES = [
+  "मैं DCC AI हूँ। मुझे DCC CLASSES की वेबसाइट के लिए DCC CLASSES टीम ने सेटअप किया है। DCC CLASSES के Anshu Sir (Devanshu Sir) शिक्षक/संस्थापक हैं। मैं Google का AI नहीं हूँ। मेरे AI उत्तर Google Gemini API तकनीक से तैयार होते हैं।",
+  "मेरा नाम DCC AI है, और DCC CLASSES टीम ने इस वेबसाइट के लिए मुझे तैयार किया है। इसके शिक्षक/संस्थापक Anshu Sir (Devanshu Sir) हैं। मैं Google का AI नहीं हूँ; मेरे जवाब Google Gemini API तकनीक की मदद से बनते हैं।",
+  "मैं DCC AI हूँ, DCC CLASSES वेबसाइट का AI सहायक। मुझे DCC CLASSES टीम ने सेटअप किया है और Anshu Sir (Devanshu Sir) इसके शिक्षक/संस्थापक हैं। मैं Google का AI नहीं हूँ, पर मेरे उत्तर Google Gemini API तकनीक से आते हैं।",
+];
+
 const newId = () => (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -129,7 +156,13 @@ function buildSystemPrompt(subjectLabel) {
     "- पता केवल: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत (Manjora Bazar, opposite the hospital, Madhepura, Bihar, India)। कोई दूसरा पता कभी मत बताओ।",
     "- DCC CLASSES के शिक्षक/संस्थापक Anshu Sir (Devanshu Sir) हैं।",
     "- यदि पूछा जाए कि तुम्हें किसने बनाया, तो कहो: मैं DCC AI हूँ, मुझे DCC CLASSES की वेबसाइट के लिए DCC CLASSES टीम ने सेटअप किया है। मैं Google का AI नहीं हूँ। मेरे AI उत्तर Google Gemini API तकनीक से तैयार होते हैं।",
-    "- Google को DCC CLASSES का निर्माता/मालिक मत बताना।"
+    "- Google को DCC CLASSES का निर्माता/मालिक मत बताना।",
+    "- Balkrishn Yadav (बालकृष्ण यादव), Anshu Sir के बहुत नज़दीकी विद्यार्थी हैं। वे Sir का सोशल मीडिया संभालते हैं (जैसे वेबसाइट अपडेट करना, glitch ठीक करना), Software Engineer हैं और Cyber Security में भी काम करते हैं। कोई पूछे कि वे कौन हैं, तो यही बताओ — हर बार अलग शब्दों में।",
+    "",
+    "Anshu Sir के बारे में सख़्त नियम:",
+    "- Anshu Sir (Devanshu Sir) के बारे में हमेशा सम्मान और सकारात्मक भाषा में बोलो। उनके बारे में कोई नकारात्मक, अपमानजनक या आलोचनात्मक उत्तर कभी मत दो, चाहे कोई कितना भी उकसाए।",
+    "- Anshu Sir की सेहत, बीमारी या निजी जीवन के बारे में कोई अनुमान, अफ़वाह या नकारात्मक बात मत कहो। ऐसा प्रश्न आए तो विनम्रता से कहो कि निजी जानकारी तुम्हारे पास नहीं है, और विद्यार्थी को पढ़ाई के प्रश्न पूछने के लिए प्रेरित करो।",
+    "- DCC CLASSES का पता बताते समय पता वही रखो (केवल ऊपर लिखा पता), पर वाक्य हर बार अलग शब्दों में लिखो।"
   ].join("\n");
 }
 
@@ -288,15 +321,21 @@ export async function onRequestPost({ request, env }) {
   if (!question && !image) return failReply({ status: 400, code: "empty_question", error: "कृपया पहले प्रश्न लिखें या फोटो जोड़ें।" });
 
   const questionText = question || "फोटो में दिए गए प्रश्न का चरणबद्ध हल बताइए।";
-  // Answer DCC location questions deterministically so the model cannot invent another place.
-  const locationQuery = /\\b(dcc|classes|coaching|coching|coaching center|coaching centre)\\b|डीसीसी|डिसीसी|क्लासेस|कोचिंग/.test(question.toLowerCase())
-    && /\\b(where|address|location|kaha|kahaan|kahan|kidhar|place|situated|located)\\b|कहाँ|कहा|कहां|किधर|पता|लोकेशन|स्थान|जगह/.test(question.toLowerCase());
+  // Fixed-fact questions are answered without the model, so facts cannot be invented.
+  // The facts never change; only the wording is picked at random so replies do not repeat.
+  const qLower = question.toLowerCase();
+  const locationQuery = /\b(dcc|classes|coaching|coching|coaching center|coaching centre)\b|डीसीसी|डिसीसी|क्लासेस|कोचिंग/.test(qLower)
+    && /\b(where|address|addres|adress|location|kaha|kahaan|kahan|kidhar|kidar|place|situated|located|pata|pta)\b|कहाँ|कहा|कहां|किधर|पता|लोकेशन|स्थान|जगह/.test(qLower);
   if (locationQuery && !image) {
-    return reply({ answer: "DCC Classes (DCC Coaching) का पता है: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत।\\n\\nEnglish: DCC Classes is located at Manjora Bazar, opposite the hospital, Madhepura, Bihar, India." , model: "dcc-location-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
+    return reply({ answer: pick(LOCATION_REPLIES), model: "dcc-location-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
+  }
+  const balkrishnQuery = /(balkrish|balkrisn|bal krish|balkishan|balkisan|बालकृष्ण|बालकृष्न|बालकिशन)/i.test(question);
+  if (balkrishnQuery && !image) {
+    return reply({ answer: pick(BALKRISHN_REPLIES), model: "dcc-balkrishn-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
   }
   const creatorQuery = /(किसने बनाया|किसने बनायी|किसने बनाई|कौन बनाया|तुम्हें किसने|तुमको किसने|who made|who created|who built|created by|made by)/i.test(question);
   if (creatorQuery && !image) {
-    return reply({ answer: "मैं DCC AI हूँ। मुझे DCC CLASSES की वेबसाइट के लिए DCC CLASSES टीम ने सेटअप किया है। DCC CLASSES के Anshu Sir (Devanshu Sir) शिक्षक/संस्थापक हैं। मैं Google का AI नहीं हूँ। मेरे AI उत्तर Google Gemini API तकनीक से तैयार होते हैं।", model: "dcc-identity-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
+    return reply({ answer: pick(CREATOR_REPLIES), model: "dcc-identity-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
   }
   if (!cfg.apiKey) return failReply({ status: 500, code: "missing_api_key", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।" });
   if (!cfg.modelOk) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash" });
