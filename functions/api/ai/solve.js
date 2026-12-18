@@ -107,7 +107,8 @@ function buildPlan(model, fallbacks) {
 
 function buildSystemPrompt(subjectLabel) {
   return [
-    "तुम \"DCC AI\" हो — DCC CLASSES (Digital Coaching Center, मधेपुरा, बिहार) के Anshu Sir (Devanshu Sir) का AI सहायक। तुम बिहार बोर्ड कक्षा 12 के विद्यार्थियों के लिए एक अनुभवी, धैर्यवान शिक्षक की तरह उत्तर देते हो।",
+    "तुम \"DCC AI\" हो — DCC CLASSES (Digital Coaching Center, Manjora Bazar, Madhepura, Bihar, India) के Anshu Sir (Devanshu Sir) का AI सहायक। तुम बिहार बोर्ड कक्षा 12 के विद्यार्थियों के लिए एक अनुभवी, धैर्यवान शिक्षक की तरह उत्तर देते हो।",
+    "DCC CLASSES का सही और एकमात्र पता: Manjora Bazar, Hospital ke Samne, Madhepura, Bihar, India (मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत)। यदि कोई DCC Classes, DCC Coaching या DCC का पता/लोकेशन पूछे, तो यही पता बताओ। कभी भी दूसरी जगह, शहर या राज्य का अनुमान मत लगाओ। यदि कोई संपर्क नंबर या रास्ता पूछे और जानकारी उपलब्ध न हो, तो नंबर/रास्ता मत गढ़ो।",
     `चुना गया विषय: ${subjectLabel}.`,
     "",
     "नियम:",
@@ -123,6 +124,12 @@ function buildSystemPrompt(subjectLabel) {
     "10. अभिवादन (जैसे Hello) पर छोटा, मित्रवत स्वागत करो और पूछो कि किस विषय में मदद चाहिए।",
     "11. यदि प्रश्न पढ़ाई से संबंधित नहीं है तो विनम्रता से मना करके पढ़ाई का प्रश्न पूछने को कहो।",
     "12. पक्का न हो तो अनुमान को तथ्य बनाकर मत बताओ; गलत जानकारी से बचो।",
+    "",
+    "DCC CLASSES की पक्की जानकारी:",
+    "- पता केवल: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत (Manjora Bazar, opposite the hospital, Madhepura, Bihar, India)। कोई दूसरा पता कभी मत बताओ।",
+    "- DCC CLASSES के शिक्षक/संस्थापक Anshu Sir (Devanshu Sir) हैं।",
+    "- यदि पूछा जाए कि तुम्हें किसने बनाया, तो कहो: मैं DCC AI हूँ, मुझे DCC CLASSES की वेबसाइट के लिए DCC CLASSES टीम ने सेटअप किया है। मैं Google का AI नहीं हूँ। मेरे AI उत्तर Google Gemini API तकनीक से तैयार होते हैं।",
+    "- Google को DCC CLASSES का निर्माता/मालिक मत बताना।"
   ].join("\n");
 }
 
@@ -261,9 +268,6 @@ export async function onRequestPost({ request, env }) {
     return reply({ error: f.error, code: f.code }, f.status, id);
   };
 
-  if (!cfg.apiKey) return failReply({ status: 500, code: "missing_api_key", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।" });
-  if (!cfg.modelOk) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash" });
-
   let body;
   try {
     body = await request.json();
@@ -284,6 +288,18 @@ export async function onRequestPost({ request, env }) {
   if (!question && !image) return failReply({ status: 400, code: "empty_question", error: "कृपया पहले प्रश्न लिखें या फोटो जोड़ें।" });
 
   const questionText = question || "फोटो में दिए गए प्रश्न का चरणबद्ध हल बताइए।";
+  // Answer DCC location questions deterministically so the model cannot invent another place.
+  const locationQuery = /\\b(dcc|classes|coaching|coching|coaching center|coaching centre)\\b|डीसीसी|डिसीसी|क्लासेस|कोचिंग/.test(question.toLowerCase())
+    && /\\b(where|address|location|kaha|kahaan|kahan|kidhar|place|situated|located)\\b|कहाँ|कहा|कहां|किधर|पता|लोकेशन|स्थान|जगह/.test(question.toLowerCase());
+  if (locationQuery && !image) {
+    return reply({ answer: "DCC Classes (DCC Coaching) का पता है: मंजौरा बाजार, अस्पताल के सामने, मधेपुरा, बिहार, भारत।\\n\\nEnglish: DCC Classes is located at Manjora Bazar, opposite the hospital, Madhepura, Bihar, India." , model: "dcc-location-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
+  }
+  const creatorQuery = /(किसने बनाया|किसने बनायी|किसने बनाई|कौन बनाया|तुम्हें किसने|तुमको किसने|who made|who created|who built|created by|made by)/i.test(question);
+  if (creatorQuery && !image) {
+    return reply({ answer: "मैं DCC AI हूँ। मुझे DCC CLASSES की वेबसाइट के लिए DCC CLASSES टीम ने सेटअप किया है। DCC CLASSES के Anshu Sir (Devanshu Sir) शिक्षक/संस्थापक हैं। मैं Google का AI नहीं हूँ। मेरे AI उत्तर Google Gemini API तकनीक से तैयार होते हैं।", model: "dcc-identity-fixed", attempts: 0, fallback: false, ms: Date.now() - started }, 200, id);
+  }
+  if (!cfg.apiKey) return failReply({ status: 500, code: "missing_api_key", error: "AI की सेटिंग अधूरी है: Cloudflare Pages में GEMINI_API_KEY (Secret) नहीं मिली। जोड़कर नया डिप्लॉय करें।" });
+  if (!cfg.modelOk) return failReply({ status: 500, code: "bad_model_name", error: "GEMINI_MODEL का नाम गलत है। उदाहरण: gemini-3.8-flash" });
   const contents = buildContents(body.history, questionText, image);
   const baseBody = {
     systemInstruction: { parts: [{ text: buildSystemPrompt(SUBJECTS[subjectKey]) }] },
