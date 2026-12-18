@@ -55969,6 +55969,29 @@ var MATHS_CHAPTERS = applyExpansions([
 	...MATHS_PART1_EXPANSIONS,
 	...MATHS_PART2_EXPANSIONS
 });
+// DCC ARTS STREAM (12th Arts — BSEB 2026-27)
+var DCC_ARTS_BANK = (typeof window !== "undefined" && window.DCC_ARTS_BANK) || {};
+var ARTS_SUBJECT_DEFS = [
+ ["history","इतिहास (History)","History","भारतीय इतिहास के कुछ विषय भाग I–III",[["भाग 1",["ईंटें, मनके तथा अस्थियाँ (हड़प्पा सभ्यता)","राजा, किसान और नगर","बंधुत्व, जाति तथा वर्ग","विचारक, विश्वास और इमारतें"]],["भाग 2",["यात्रियों के नज़रिए","भक्ति-सूफी परंपराएँ","एक साम्राज्य की राजधानी: विजयनगर","किसान, ज़मींदार और राज्य"]],["भाग 3",["उपनिवेशवाद और देहात","विद्रोही और राज (1857)","महात्मा गांधी और राष्ट्रीय आंदोलन","संविधान का निर्माण"]]]],
+ ["geography","भूगोल (Geography)","Geography","मानव भूगोल के मूल सिद्धांत + भारत: लोग और अर्थव्यवस्था",[["खंड A · मानव भूगोल",["मानव भूगोल: प्रकृति एवं विषय क्षेत्र","विश्व जनसंख्या: वितरण, घनत्व और वृद्धि","मानव विकास","प्राथमिक क्रियाएँ","द्वितीयक क्रियाएँ","तृतीयक और चतुर्थ क्रियाकलाप","परिवहन एवं संचार","अंतर्राष्ट्रीय व्यापार"]],["खंड B · भारत",["जनसंख्या: वितरण, घनत्व, वृद्धि और संघटन","मानव बस्तियाँ","भू-संसाधन तथा कृषि","जल संसाधन","खनिज तथा ऊर्जा संसाधन","नियोजन और सतत पोषणीय विकास","परिवहन तथा संचार","अंतर्राष्ट्रीय व्यापार (भारत)","भौगोलिक परिप्रेक्ष्य में चयनित मुद्दे"]]]],
+ ["polsci","राजनीति विज्ञान (Political Science)","Pol. Science","समकालीन विश्व राजनीति + स्वतंत्र भारत में राजनीति",[["खंड A · विश्व राजनीति",["दो ध्रुवीयता का अंत","सत्ता के समकालीन केंद्र","समकालीन दक्षिण एशिया","अंतर्राष्ट्रीय संगठन","समकालीन विश्व में सुरक्षा","पर्यावरण और प्राकृतिक संसाधन","वैश्वीकरण"]],["खंड B · स्वतंत्र भारत",["राष्ट्र-निर्माण की चुनौतियाँ","एक दल के प्रभुत्व का दौर","नियोजित विकास की राजनीति","भारत के विदेश संबंध","कांग्रेस प्रणाली: चुनौतियाँ और पुनर्स्थापना","लोकतांत्रिक व्यवस्था का संकट","क्षेत्रीय आकांक्षाएँ","भारतीय राजनीति: नए बदलाव"]]]],
+ ["economics","अर्थशास्त्र (Economics)","Economics","व्यष्टि (Micro) + समष्टि (Macro) अर्थशास्त्र",[["व्यष्टि अर्थशास्त्र",["परिचय","उपभोक्ता व्यवहार का सिद्धांत","उत्पादन तथा लागत","पूर्ण प्रतिस्पर्धा की स्थिति में फर्म का सिद्धांत","बाज़ार संतुलन","प्रतिस्पर्धारहित बाज़ार"]],["समष्टि अर्थशास्त्र",["समष्टि अर्थशास्त्र: परिचय","राष्ट्रीय आय का लेखांकन","मुद्रा और बैंकिंग","आय और रोज़गार के निर्धारण","सरकारी बजट एवं अर्थव्यवस्था","खुली अर्थव्यवस्था: समष्टि अर्थशास्त्र"]]]],
+ ["sociology","समाजशास्त्र (Sociology)","Sociology","भारतीय समाज + भारत में सामाजिक परिवर्तन और विकास",[["भारतीय समाज",["भारतीय समाज: एक परिचय","भारतीय समाज की जनसांख्यिकीय संरचना","सामाजिक संस्थाएँ: निरंतरता एवं परिवर्तन","बाज़ार एक सामाजिक संस्था के रूप में","सामाजिक विषमता एवं बहिष्कार के स्वरूप","सांस्कृतिक विविधता की चुनौतियाँ"]],["सामाजिक परिवर्तन",["संरचनात्मक परिवर्तन","सांस्कृतिक परिवर्तन","ग्रामीण समाज में विकास एवं परिवर्तन","औद्योगिक समाज में परिवर्तन और विकास","भूमंडलीकरण और सामाजिक परिवर्तन","सामाजिक आंदोलन"]]]],
+ ["psychology","मनोविज्ञान (Psychology)","Psychology","मनोविज्ञान (NCERT/BSEB) — सभी अध्याय",[["मनोविज्ञान",["मनोवैज्ञानिक गुणों में विभिन्नताएँ (बुद्धि)","आत्म एवं व्यक्तित्व","जीवन की चुनौतियों का सामना","मनोवैज्ञानिक विकार","चिकित्सा उपागम","अभिवृत्ति एवं सामाजिक संज्ञान","सामाजिक प्रभाव एवं समूह प्रक्रम"]]]],
+ ["philosophy","दर्शनशास्त्र (Philosophy)","Philosophy","भारतीय दर्शन + पाश्चात्य दर्शन + नीतिशास्त्र",[["भारतीय दर्शन",["भारतीय दर्शन की सामान्य विशेषताएँ","भगवद्गीता: निष्काम कर्म","चार्वाक दर्शन","बौद्ध दर्शन","जैन दर्शन","न्याय दर्शन: प्रमाण विचार","सांख्य दर्शन","योग दर्शन","अद्वैत वेदांत"]],["पाश्चात्य दर्शन व नीतिशास्त्र",["डेकार्ट की संदेह पद्धति","बुद्धिवाद: स्पिनोज़ा व लाइबनिज़","अनुभववाद: लॉक, बर्कले, ह्यूम","कांट का समीक्षावाद","नीतिशास्त्र व व्यावहारिक नैतिकता"]]]],
+ ["homescience","गृह विज्ञान (Home Science)","Home Science","मानव विकास, पोषण, संसाधन प्रबंधन, वस्त्र व प्रसार",[["गृह विज्ञान",["बाल विकास (जन्म से 3 वर्ष)","विशेष आवश्यकता वाले बच्चे","पोषण एवं आहार आयोजन","गर्भावस्था व धात्री अवस्था में आहार","खाद्य स्वच्छता एवं सुरक्षा","संसाधन प्रबंधन: आय व बजट","उपभोक्ता शिक्षा एवं संरक्षण","वस्त्र विज्ञान एवं परिधान","वस्त्रों की देखभाल व रखरखाव","सामुदायिक स्वास्थ्य एवं प्रसार शिक्षा"]]]],
+ ["music","संगीत (Music)","Music","शास्त्रीय संगीत: सिद्धांत, राग, ताल व संगीतज्ञ",[["संगीत",["पारिभाषिक शब्द: नाद, श्रुति, स्वर, सप्तक","थाट एवं राग वर्गीकरण","ताल, लय एवं मात्रा","स्वरलिपि पद्धति: भातखंडे व पलुस्कर","निर्धारित रागों का परिचय","निर्धारित तालों का परिचय","गायन शैलियाँ: ध्रुपद, धमार, ख्याल, ठुमरी","प्रमुख वाद्य यंत्र","प्रमुख संगीतज्ञों का जीवन परिचय"]]]]
+];
+var ARTS_CATALOG = ARTS_SUBJECT_DEFS.map(([id, label, shortLabel, bookNote, parts]) => {
+ let n = 0;
+ const chapters = parts.flatMap(([partLabel, titles], pi) => titles.map((title) => {
+  n += 1;
+  return { id: id + "-" + n, number: n, subject: id, subjectLabel: label, section: "part" + (pi + 1), sectionLabel: partLabel + " · अध्याय " + n, title, genre: "BSEB Class 12 Arts — " + label, author: { name: "Anshu Sir (DCC Classes)", lifespan: "Bihar Board 12th Arts VVI Bank 2026–27", birthplace: "Digital Coaching Center (Manjora Bazar, Madhepura)", works: title }, summary: ["अध्याय " + n + ": " + title + " — Bihar Board 2026–27 परीक्षा हेतु VVI Objective (80) व Subjective (15) प्रश्न।"], objectives: [], subjectives: [] };
+ }));
+ return { id, label, shortLabel, stream: "arts", bookNote, chapters: applyExpansions(chapters, DCC_ARTS_BANK) };
+});
+var STREAM_LABELS = { language: "भाषा (Science व Arts दोनों के लिए)", science: "विज्ञान संकाय (Science Stream)", arts: "कला संकाय (Arts Stream)" };
+var dccStreamHead = (h, stream) => null;
 var SUBJECT_CATALOG = [
 	{
 		id: "hindi",
@@ -56017,7 +56040,8 @@ var SUBJECT_CATALOG = [
 		stream: "science",
 		bookNote: "Matrices, Calculus, Vectors, 3D, LPP & Probability",
 		chapters: MATHS_CHAPTERS
-	}
+	},
+	...ARTS_CATALOG
 ];
 var ALL_CHAPTERS = SUBJECT_CATALOG.flatMap((s) => s.chapters);
 var SECTION_META = {
@@ -56063,7 +56087,7 @@ var COACHING_INFO = {
 	youtubeChannel: "DCC Classes"
 };
 // src/utils/subjectThemes.ts
-var SUBJECT_THEMES = {
+var SUBJECT_THEMES_BASE = {
 	hindi: {
 		icon: BookOpen,
 		englishName: "Hindi 100 Marks",
@@ -56130,6 +56154,18 @@ var SUBJECT_THEMES = {
 		accentTextClass: "text-rose-700 dark:text-rose-400",
 		hoverBorderClass: "hover:border-rose-400 dark:hover:border-rose-600"
 	}
+};
+var SUBJECT_THEMES = {
+	...SUBJECT_THEMES_BASE,
+	history: { ...SUBJECT_THEMES_BASE.chemistry, icon: Award, englishName: "history", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	geography: { ...SUBJECT_THEMES_BASE.biology, icon: MapPin, englishName: "geography", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	polsci: { ...SUBJECT_THEMES_BASE.physics, icon: LayoutDashboard, englishName: "polsci", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	economics: { ...SUBJECT_THEMES_BASE.maths, icon: ChartColumn, englishName: "economics", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	sociology: { ...SUBJECT_THEMES_BASE.english, icon: MessageCircle, englishName: "sociology", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	psychology: { ...SUBJECT_THEMES_BASE.hindi, icon: Sparkles, englishName: "psychology", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	philosophy: { ...SUBJECT_THEMES_BASE.chemistry, icon: BookOpen, englishName: "philosophy", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	homescience: { ...SUBJECT_THEMES_BASE.maths, icon: ClipboardCheck, englishName: "homescience", hindiName: "", kicker: "12th Arts · BSEB 2026–27" },
+	music: { ...SUBJECT_THEMES_BASE.biology, icon: Languages, englishName: "music", hindiName: "", kicker: "12th Arts · BSEB 2026–27" }
 };
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
@@ -56532,456 +56568,425 @@ var ShareButton = ({ title, description, url, notesText, label = "शेयर �
 	});
 };
 // src/components/HeroSection.tsx
-var HeroSection = ({ completedCount, onOpenChapterResult, onOpenAi, onJumpToSubjects, onPreviewBanner, isDark, onToggleTheme }) => {
-	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
-	const [logoError, setLogoError] = (0, import_react.useState)(false);
-	const [wideBannerError, setWideBannerError] = (0, import_react.useState)(false);
-	const searchResults = (0, import_react.useMemo)(() => {
-		const q = searchQuery.trim().toLowerCase();
-		if (!q) return [];
-		return ALL_CHAPTERS.filter((c) => c.title.toLowerCase().includes(q) || c.author.name.toLowerCase().includes(q) || c.genre.toLowerCase().includes(q) || c.sectionLabel.toLowerCase().includes(q) || c.subjectLabel && c.subjectLabel.toLowerCase().includes(q) || c.subject && c.subject.toLowerCase().includes(q)).slice(0, 8);
-	}, [searchQuery]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-		id: "top",
-		className: "no-print border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "max-w-[1280px] mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-7 sm:pb-8 lg:pb-10 space-y-6 sm:space-y-8",
-			children: [
-				!wideBannerError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: () => onPreviewBanner(DCC_BANNERS.wideHeader),
-					"aria-label": "Digital Coaching Center Wide Banner",
-					className: "w-full block p-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden cursor-pointer shadow-xs",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: DCC_BANNERS.wideHeader,
-						alt: "Digital Coaching Center DCC Classes Wide Banner Manjora Bazar Madhepura",
-						referrerPolicy: "no-referrer",
-						onError: () => setWideBannerError(true),
-						className: "w-full h-auto object-contain block"
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0 lg:col-span-7 flex flex-col justify-between gap-5 sm:gap-6",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3 sm:space-y-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs sm:text-sm font-medium text-blue-700 dark:text-blue-400",
-										children: "Bihar Board Class 12 · Hindi · English · Physics · Chemistry · Biology · Maths"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: onToggleTheme,
-										"aria-label": "थीम बदलें",
-										className: "inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-										children: [isDark ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isDark ? "लाइट मोड" : "डार्क मोड" })]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									className: "text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight text-slate-900 dark:text-white leading-tight",
-									style: { textWrap: "balance" },
-									children: "12वीं बिहार बोर्ड — स्टडी डैशबोर्ड"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-semibold text-slate-900 dark:text-white",
-											children: "DCC CLASSES (Digital Coaching Center)"
-										}),
-										" ",
-										"के निदेशक",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-											className: "font-semibold text-slate-900 dark:text-white",
-											children: "Anshu Sir (Devanshu Sir)"
-										}),
-										" ",
-										"द्वारा तैयार सभी 6 विषयों (Hindi, English, Physics, Chemistry, Biology, Maths) के अध्याय-वार VVI Objective, Subjective एवं नोट्स।"
-									]
-								})
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-3 pt-1",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										value: searchQuery,
-										onChange: (e) => setSearchQuery(e.target.value),
-										placeholder: "कोई भी अध्याय या विषय खोजें (जैसे: बातचीत, Optics, समाकलन, Genetics)...",
-										className: "w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
-									}),
-									searchQuery && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setSearchQuery(""),
-										"aria-label": "खोज साफ करें",
-										className: "p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
-									}),
-									searchQuery.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "absolute left-0 right-0 top-full mt-2 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800",
-										children: searchResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "p-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400",
-											children: [
-												"\"",
-												searchQuery.trim(),
-												"\" से कोई अध्याय नहीं मिला।"
-											]
-										}) : searchResults.map((ch) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => {
-												const subj = ch.subject ?? "hindi";
-												setSearchQuery("");
-												onOpenChapterResult(subj, ch.id);
-											},
-											className: "w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors flex items-center justify-between gap-3 cursor-pointer",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "min-w-0",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-sm font-semibold text-slate-900 dark:text-white truncate",
-													children: ch.title
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5",
-													children: [
-														ch.subjectLabel ?? "हिंदी",
-														" · ",
-														ch.sectionLabel,
-														" · ",
-														ch.objectives.length,
-														" MCQ"
-													]
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" })]
-										}, ch.id))
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: onJumpToSubjects,
-										className: "col-span-2 sm:col-span-1 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer text-center",
-										children: "सभी 6 विषय देखें"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: onOpenAi,
-										className: "inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "DCC AI" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShareButton, {
-										title: "DCC CLASSES — बिहार बोर्ड 12वीं अध्ययन पोर्टल",
-										description: "Hindi, English, Physics, Chemistry, Biology और Maths के VVI प्रश्न व DCC AI (Anshu Sir, मधेपुरा)",
-										label: "शेयर करें",
-										fullWidth: true
-									})
-								]
-							})]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0 lg:col-span-5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-3 sm:gap-4",
-							children: [!logoError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: DCC_LOGO_PATH,
-								alt: "Digital Coaching Center DCC Classes Devanshu Sir Logo",
-								referrerPolicy: "no-referrer",
-								onError: () => setLogoError(true),
-								className: "w-14 h-14 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-slate-300 dark:border-slate-700 shrink-0 bg-black"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-blue-700 text-white flex items-center justify-center shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-7 h-7 sm:w-8 sm:h-8" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "text-xs font-medium text-blue-700 dark:text-blue-400",
-										children: "Digital Coaching Center · मधेपुरा, बिहार"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "text-xl font-bold text-slate-900 dark:text-white truncate",
-										children: "DCC CLASSES"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-sm text-slate-600 dark:text-slate-300 mt-0.5",
-										children: [
-											"Director:",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "text-slate-900 dark:text-white",
-												children: "Devanshu Sir (Anshu Sir)"
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "text-xs text-slate-500 dark:text-slate-400 mt-1",
-										children: [
-											"स्थान: मंजौरा बाजार, हॉस्पिटल के सामने, मधेपुरा (बिहार) · मो.",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "font-mono-num font-semibold text-slate-800 dark:text-slate-200",
-												children: "7258017285"
-											})
-										]
-									})
-								]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "border-t border-slate-200 dark:border-slate-800 pt-4 flex flex-wrap items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-xs text-slate-600 dark:text-slate-400",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "6 विषय (Hindi, Eng, Phy, Che, Bio, Math)" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										className: "mx-1.5",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Dev: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "text-slate-800 dark:text-slate-200",
-										children: "Balkrishna Yadav"
-									})] })
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-								href: "https://www.instagram.com/sirdevanshu/",
-								target: "_blank",
-								rel: "noopener noreferrer",
-								className: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-blue-600 dark:hover:border-blue-500 transition-colors whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Instagram, { className: "w-3.5 h-3.5 text-rose-600 dark:text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "@sirdevanshu" })]
-							})]
-						})]
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "pt-5 sm:pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-lg sm:text-2xl font-bold text-slate-900 dark:text-white font-mono-num",
-								children: [
-									SUBJECT_CATALOG.length,
-									" विषय · ",
-									ALL_CHAPTERS.length,
-									" अध्याय"
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5",
-								children: "प्रत्येक विषय का अलग अध्ययन पेज"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-lg sm:text-2xl font-bold text-blue-700 dark:text-blue-400 font-mono-num",
-								children: [TOTAL_OBJECTIVES_COUNT, "+"]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5",
-								children: "कुल VVI Objective प्रश्न"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-lg sm:text-2xl font-bold text-slate-900 dark:text-white font-mono-num",
-								children: [TOTAL_SUBJECTIVES_COUNT, "+"]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5",
-								children: "कुल VVI Subjective प्रश्न"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "text-lg sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 font-mono-num",
-								children: [
-									completedCount,
-									" / ",
-									ALL_CHAPTERS.length
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5",
-								children: "आपकी पूर्ण अध्याय प्रगति"
-							})]
-						})
-					]
-				})
-			]
-		})
-	});
+var dH = (type, props, ...kids) => (0, import_jsx_runtime.jsxs)(type, kids.length === 0 ? { ...props || {} } : {
+	...props || {},
+	children: kids.length === 1 ? kids[0] : kids
+});
+var DCC_ACCENTS = {
+	hindi: "#2563eb",
+	english: "#0284c7",
+	physics: "#4f46e5",
+	chemistry: "#d97706",
+	biology: "#059669",
+	maths: "#e11d48",
+	history: "#b45309",
+	geography: "#0d9488",
+	polsci: "#7c3aed",
+	economics: "#4d7c0f",
+	sociology: "#0891b2",
+	psychology: "#c026d3",
+	philosophy: "#57534e",
+	homescience: "#db2777",
+	music: "#ea580c"
 };
-// src/components/DashboardPage.tsx
-var DashboardPage = ({ completedChapterIds, onOpenSubject, onOpenAi, onStartMockTest, onPreviewBanner, isDark, onToggleTheme }) => {
-	const jumpToSubjectsGrid = () => {
-		const el = document.getElementById("subjects-dashboard");
+var scrollToId = (id, delay = 0) => {
+	window.setTimeout(() => {
+		const el = document.getElementById(id);
 		if (el) el.scrollIntoView({
 			behavior: "smooth",
 			block: "start"
 		});
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex-1 flex flex-col",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HeroSection, {
-				completedCount: completedChapterIds.length,
-				onOpenChapterResult: (subjectId, chapterId) => onOpenSubject(subjectId, chapterId),
-				onOpenAi: () => onOpenAi(),
-				onJumpToSubjects: jumpToSubjectsGrid,
-				onPreviewBanner,
-				isDark,
-				onToggleTheme
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				id: "subjects-dashboard",
-				className: "max-w-[1280px] w-full mx-auto px-3 sm:px-6 py-7 sm:py-10 space-y-7 sm:space-y-10",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-1",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-xs font-semibold text-blue-700 dark:text-blue-400",
-								children: "Bihar Board Class 12 · प्रत्येक विषय का अलग अध्ययन पेज"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white",
-								children: "अपने विषय चुनें (6 अलग-अलग विषय)"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "text-sm text-slate-600 dark:text-slate-400",
-								children: "किसी भी विषय कार्ड पर क्लिक करें और सीधे उस विषय के अध्याय, VVI Objective व Subjective पेज पर जाएँ।"
-							})
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: onStartMockTest,
-						className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-blue-600 dark:hover:border-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardCheck, { className: "w-4 h-4 text-blue-700 dark:text-blue-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "फुल मॉक टेस्ट दें" })]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5",
-					children: SUBJECT_CATALOG.map((subj, idx) => {
-						const theme = SUBJECT_THEMES[subj.id];
-						const IconComponent = theme.icon;
-						const totalChapters = subj.chapters.length;
-						const totalMcq = subj.chapters.reduce((sum, ch) => sum + ch.objectives.length, 0);
-						const totalSubj = subj.chapters.reduce((sum, ch) => sum + ch.subjectives.length, 0);
-						const doneCount = subj.chapters.filter((ch) => completedChapterIds.includes(ch.id)).length;
-						const progressPct = totalChapters > 0 ? Math.round(doneCount / totalChapters * 100) : 0;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => onOpenSubject(subj.id),
-							className: `group min-w-0 text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${theme.hoverBorderClass} rounded-xl p-4 sm:p-6 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm flex flex-col justify-between gap-4 sm:gap-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-start justify-between gap-4",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: `w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${theme.iconBoxClass}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconComponent, { className: "w-6 h-6" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "text-xs font-mono-num font-semibold text-slate-400 dark:text-slate-500",
-										children: [
-											"0",
-											idx + 1,
-											" / 06"
-										]
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-1.5",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-											children: theme.kicker
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-											className: "text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors",
-											children: subj.label
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2",
-											children: subj.bookNote
-										})
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-4 pt-3 border-t border-slate-100 dark:border-slate-800",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-700 dark:text-slate-300",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono-num font-semibold",
-												children: [
-													totalChapters,
-													" ",
-													subj.id === "hindi" ? "अध्याय" : "इकाइयाँ"
-												]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												className: "text-slate-300 dark:text-slate-700",
-												children: "·"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono-num",
-												children: [totalMcq, " MCQ"]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												className: "text-slate-300 dark:text-slate-700",
-												children: "·"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono-num",
-												children: [totalSubj, " Subjective"]
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "अध्ययन प्रगति" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono-num font-semibold text-slate-700 dark:text-slate-200",
-												children: [
-													doneCount,
-													"/",
-													totalChapters,
-													" (",
-													progressPct,
-													"%)"
-												]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: `h-full rounded-full transition-all duration-300 ${theme.progressBarClass}`,
-												style: { width: `${progressPct}%` }
-											})
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: `flex items-center justify-between text-xs sm:text-sm font-semibold ${theme.accentTextClass}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [subj.shortLabel, " पेज खोलें"] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" })]
-									})
-								]
-							})]
-						}, subj.id);
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoachingShowcase, { onPreviewBanner })
-		]
-	});
+	}, delay);
 };
+var HeroSection = ({ onOpenChapterResult, onOpenAi, onJumpToSubjects, onPreviewBanner, onStartMockTest }) => {
+	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
+	const searchResults = (0, import_react.useMemo)(() => {
+		const q = searchQuery.trim().toLowerCase();
+		if (!q) return [];
+		return ALL_CHAPTERS.filter((c) => c.title.toLowerCase().includes(q) || c.author.name.toLowerCase().includes(q) || c.genre.toLowerCase().includes(q) || c.sectionLabel.toLowerCase().includes(q) || (c.subjectLabel ?? "").toLowerCase().includes(q)).slice(0, 8);
+	}, [searchQuery]);
+	return dH("section", {
+		id: "top",
+		className: "no-print site-hero"
+	}, dH("div", { className: "site-wrap site-hero-grid" }, dH("div", { className: "site-hero-text" }, dH("span", { className: "site-badge" }, dH(MapPin, { className: "w-3.5 h-3.5" }), "मधेपुरा, बिहार · Bihar Board Class 12"), dH("h1", null, "12वीं बिहार बोर्ड — ", dH("span", null, "स्टडी डैशबोर्ड")), dH("p", { className: "site-lead" }, dH("strong", null, "DCC CLASSES (Digital Coaching Center)"), " के निदेशक ", dH("strong", null, "Anshu Sir (Devanshu Sir)"), " द्वारा तैयार सभी विषयों (Science: Physics, Chemistry, Biology, Maths · Arts: History, Geography, Pol. Science, Economics आदि · Hindi, English) के अध्याय-वार VVI Objective, Subjective एवं नोट्स।"), dH("div", { className: "site-cta-row" }, dH("button", {
+		type: "button",
+		onClick: onJumpToSubjects,
+		className: "site-btn site-btn-primary"
+	}, dH("span", null, "सभी विषय देखें"), dH(ArrowRight, { className: "w-4 h-4" })), dH("button", {
+		type: "button",
+		onClick: onOpenAi,
+		className: "site-btn site-btn-dark"
+	}, dH(Sparkles, { className: "w-4 h-4" }), dH("span", null, "DCC AI से पूछें")), dH("button", {
+		type: "button",
+		onClick: onStartMockTest,
+		className: "site-btn site-btn-light"
+	}, dH(ClipboardCheck, { className: "w-4 h-4" }), dH("span", null, "मॉक टेस्ट दें"))), dH("div", { className: "site-search" }, dH(Search, { className: "site-search-ic w-4 h-4" }), dH("input", {
+		type: "text",
+		value: searchQuery,
+		onChange: (e) => setSearchQuery(e.target.value),
+		placeholder: "कोई भी अध्याय या विषय खोजें (जैसे: बातचीत, Optics, समाकलन, Genetics)...",
+		"aria-label": "अध्याय खोजें"
+	}), searchQuery && dH("button", {
+		type: "button",
+		onClick: () => setSearchQuery(""),
+		"aria-label": "खोज साफ करें",
+		className: "site-search-x"
+	}, dH(X, { className: "w-4 h-4" })), searchQuery.trim() && dH("div", { className: "site-results" }, searchResults.length === 0 ? dH("div", { className: "site-results-empty" }, "\"", searchQuery.trim(), "\" से कोई अध्याय नहीं मिला।") : searchResults.map((ch) => dH("button", {
+		key: ch.id,
+		type: "button",
+		onClick: () => {
+			const subj = ch.subject ?? "hindi";
+			setSearchQuery("");
+			onOpenChapterResult(subj, ch.id);
+		},
+		className: "site-result"
+	}, dH("span", { className: "site-result-t" }, dH("strong", null, ch.title), dH("em", null, ch.subjectLabel ?? "हिंदी", " · ", ch.sectionLabel, " · ", ch.objectives.length, " MCQ")), dH(ArrowRight, { className: "w-4 h-4" })))))), dH("div", { className: "site-hero-art" }, dH("div", { className: "site-hero-logo" }, dH("img", {
+		className: "site-hero-logo-img",
+		src: DCC_LOGO_PATH,
+		alt: "DCC Classes Logo Devanshu Sir",
+		referrerPolicy: "no-referrer"
+	}), dH("div", { className: "site-hero-logo-cap" }, dH("strong", null, "DCC CLASSES"), dH("em", null, "Digital Coaching Center · मधेपुरा"), dH("small", null, "Director: ", COACHING_INFO.director))), dH("div", { className: "site-float site-float-a" }, dH("strong", null, "नया बैच"), dH("span", null, "नामांकन जारी है")), dH("div", { className: "site-float site-float-b" }, dH("strong", null, "15 दिन"), dH("span", null, "Free Class")))));
+};
+var TopBanner = ({ onPreviewBanner }) => {
+	const [bannerError, setBannerError] = (0, import_react.useState)(false);
+	if (bannerError) return null;
+	return dH("section", { className: "site-top-banner no-print" }, dH("div", { className: "site-wrap" }, dH("button", {
+		type: "button",
+		onClick: () => onPreviewBanner(DCC_BANNERS.wideHeader),
+		"aria-label": "Digital Coaching Center Wide Banner",
+		className: "site-top-banner-btn"
+	}, dH("img", {
+		src: DCC_BANNERS.wideHeader,
+		alt: "Digital Coaching Center DCC Classes Wide Banner Manjora Bazar Madhepura",
+		referrerPolicy: "no-referrer",
+		onError: () => setBannerError(true)
+	}))));
+};
+var FEATURES = [
+	{
+		Icon: ClipboardCheck,
+		title: "VVI Objective प्रश्न",
+		text: "अध्याय-वार MCQ, तुरंत सही उत्तर और व्याख्या के साथ।",
+		stat: () => `${TOTAL_OBJECTIVES_COUNT}+`,
+		act: "subjects"
+	},
+	{
+		Icon: FileText,
+		title: "Subjective प्रश्न",
+		text: "लघु व दीर्घ उत्तरीय प्रश्न, परीक्षा के अनुसार तैयार उत्तर।",
+		stat: () => `${TOTAL_SUBJECTIVES_COUNT}+`,
+		act: "subjects"
+	},
+	{
+		Icon: BookOpen,
+		title: "नोट्स व सूत्र",
+		text: "हर अध्याय के मुख्य नोट्स, सूत्र व सार एक ही जगह।",
+		stat: () => `${ALL_CHAPTERS.length} अध्याय`,
+		act: "subjects"
+	},
+	{
+		Icon: ClipboardCheck,
+		title: "फुल मॉक टेस्ट",
+		text: "25 / 50 / 100 प्रश्नों का टाइमर वाला टेस्ट।",
+		stat: () => "Timer",
+		act: "mock"
+	},
+	{
+		Icon: Sparkles,
+		title: "DCC AI",
+		text: "कोई भी प्रश्न लिखें या फोटो भेजें — चरणबद्ध हल पाएँ।",
+		stat: () => "AI",
+		act: "ai"
+	},
+	{
+		Icon: ChartColumn,
+		title: "प्रगति ट्रैकर",
+		text: "कौन-से अध्याय पूरे हुए, एक नज़र में देखें।",
+		stat: () => `${SUBJECT_CATALOG.length} विषय`,
+		act: "progress"
+	}
+];
+var STEPS = [
+	{
+		n: "01",
+		title: "विषय चुनें",
+		text: "Science व Arts के सभी विषयों में से अपना विषय खोलें और अपना अध्याय चुनें।"
+	},
+	{
+		n: "02",
+		title: "पढ़ें और अभ्यास करें",
+		text: "VVI Objective, Subjective और नोट्स — हर अध्याय एक ही पेज पर।"
+	},
+	{
+		n: "03",
+		title: "टेस्ट दें, AI से पूछें",
+		text: "मॉक टेस्ट से तैयारी जाँचें, और अटकने पर DCC AI से पूछें।"
+	}
+];
+var FAQS = [
+	{
+		q: "इस पोर्टल पर कौन-कौन से विषय हैं?",
+		a: "कक्षा 12 बिहार बोर्ड — Science (Physics, Chemistry, Biology, Maths), Arts (History, Geography, Pol. Science, Economics, Sociology, Psychology, Philosophy, Home Science, Music) तथा Hindi व English। हर विषय का अलग अध्ययन पेज है, जिसमें अध्याय-वार VVI Objective, Subjective और नोट्स मिलते हैं।"
+	},
+	{
+		q: "फुल मॉक टेस्ट में कितने प्रश्न होते हैं?",
+		a: "आप 25, 50 या 100 प्रश्नों का टाइमर वाला फुल मॉक टेस्ट चुन सकते हैं।"
+	},
+	{
+		q: "DCC AI में क्या-क्या कर सकते हैं?",
+		a: "Hindi, English, Physics, Chemistry, Biology या Maths का प्रश्न लिखें या प्रश्न की फोटो जोड़ें — आपको चरणबद्ध उत्तर मिलता है। आपकी पुरानी चैट चैट इतिहास में सेव रहती हैं और आप नई चैट शुरू कर सकते हैं।"
+	},
+	{
+		q: "क्या DCC AI का उत्तर हमेशा सही होता है?",
+		a: "AI से कभी-कभी गलती हो सकती है, इसलिए ज़रूरी उत्तर अपनी किताब या Anshu Sir से मिला लें।"
+	},
+	{
+		q: "मेरी प्रगति कहाँ सेव होती है?",
+		a: "पूरे किए गए अध्याय आपके अपने ब्राउज़र में सेव होते हैं, इसलिए उसी फोन या ब्राउज़र पर आपकी प्रगति दिखती रहती है।"
+	},
+	{
+		q: "नये बैच या एडमिशन के लिए कैसे संपर्क करें?",
+		a: `मो. ${COACHING_INFO.phone} पर कॉल करें या ${COACHING_INFO.address} में सीधे मिलें। नये बैच में 15 दिन Free Class है।`
+	}
+];
+var AI_POINTS = [
+	"प्रश्न लिखें या प्रश्न की फोटो भेजें",
+	"चरणबद्ध हल — Hindi और English दोनों में",
+	"Science व Arts सभी विषयों के साथ \"सभी विषय\" मोड",
+	"चैट इतिहास, नई चैट और चैट हटाने का विकल्प"
+];
+var DashboardPage = ({ completedChapterIds, onOpenSubject, onOpenAi, onOpenProgress, onStartMockTest, onPreviewBanner }) => {
+	const jumpToSubjectsGrid = () => scrollToId("subjects-dashboard");
+	const runFeature = (act) => {
+		if (act === "subjects") jumpToSubjectsGrid();
+		else if (act === "mock") onStartMockTest();
+		else if (act === "ai") onOpenAi();
+		else if (act === "progress") onOpenProgress();
+	};
+	return dH("div", { className: "flex-1 flex flex-col" }, dH(TopBanner, { onPreviewBanner }), dH(HeroSection, {
+		onOpenChapterResult: (subjectId, chapterId) => onOpenSubject(subjectId, chapterId),
+		onOpenAi: () => onOpenAi(),
+		onJumpToSubjects: jumpToSubjectsGrid,
+		onPreviewBanner,
+		onStartMockTest
+	}), dH("section", { className: "site-stats no-print" }, dH("div", { className: "site-wrap site-stats-grid" }, dH("div", null, dH("strong", null, SUBJECT_CATALOG.length, " विषय · ", ALL_CHAPTERS.length, " अध्याय"), dH("span", null, "प्रत्येक विषय का अलग अध्ययन पेज")), dH("div", null, dH("strong", null, TOTAL_OBJECTIVES_COUNT, "+"), dH("span", null, "कुल VVI Objective प्रश्न")), dH("div", null, dH("strong", null, TOTAL_SUBJECTIVES_COUNT, "+"), dH("span", null, "कुल VVI Subjective प्रश्न")), dH("div", null, dH("strong", null, "15 दिन"), dH("span", null, "नये बैच में Free Class")))), dH("section", {
+		id: "features",
+		className: "site-section no-print"
+	}, dH("div", { className: "site-wrap" }, dH("div", { className: "site-heading" }, dH("span", { className: "site-eyebrow" }, "हम क्या देते हैं"), dH("h2", null, "बोर्ड परीक्षा की तैयारी, ", dH("em", null, "एक ही जगह")), dH("p", null, "DCC CLASSES के शिक्षकों द्वारा तैयार सामग्री, जो सीधे परीक्षा के पैटर्न पर आधारित है।")), dH("div", { className: "site-feature-grid" }, FEATURES.map((f) => dH("button", {
+		key: f.title,
+		type: "button",
+		onClick: () => runFeature(f.act),
+		className: "site-feature"
+	}, dH("span", { className: "site-feature-ic" }, dH(f.Icon, { className: "w-6 h-6" })), dH("strong", null, f.title), dH("p", null, f.text), dH("span", { className: "site-feature-foot" }, dH("b", null, f.stat()), dH("em", null, "देखें ", dH(ArrowRight, { className: "w-3.5 h-3.5" })))))))), dH("section", { className: "site-section site-section-tint no-print" }, dH("div", { className: "site-wrap" }, dH("div", { className: "site-heading" }, dH("span", { className: "site-eyebrow" }, "कैसे पढ़ें"), dH("h2", null, "सिर्फ ", dH("em", null, "3 आसान कदम")), dH("p", null, "अपना विषय चुनिए, अध्याय पढ़िए और टेस्ट देकर तैयारी जाँचिए।")), dH("div", { className: "site-steps" }, STEPS.map((st) => dH("div", {
+		key: st.n,
+		className: "site-step"
+	}, dH("span", { className: "site-step-n" }, st.n), dH("strong", null, st.title), dH("p", null, st.text)))))), dH("section", {
+		id: "subjects-dashboard",
+		className: "site-section no-print"
+	}, dH("div", { className: "site-wrap" }, dH("div", { className: "site-heading" }, dH("span", { className: "site-eyebrow" }, "Bihar Board Class 12 · प्रत्येक विषय का अलग अध्ययन पेज"), dH("h2", null, "अपने विषय चुनें ", dH("em", null, "(Science व Arts अलग-अलग)")), dH("p", null, "किसी भी विषय कार्ड पर क्लिक करें और सीधे उस विषय के अध्याय, VVI Objective व Subjective पेज पर जाएँ।")), dH("div", { className: "site-subj-grid" }, SUBJECT_CATALOG.map((subj, idx) => {
+		const theme = SUBJECT_THEMES[subj.id];
+		const IconComponent = theme.icon;
+		const totalChapters = subj.chapters.length;
+		const totalMcq = subj.chapters.reduce((sum, ch) => sum + ch.objectives.length, 0);
+		const totalSubj = subj.chapters.reduce((sum, ch) => sum + ch.subjectives.length, 0);
+		const doneCount = subj.chapters.filter((ch) => completedChapterIds.includes(ch.id)).length;
+		const progressPct = totalChapters > 0 ? Math.round(doneCount / totalChapters * 100) : 0;
+		return [(idx === 0 || SUBJECT_CATALOG[idx - 1].stream !== subj.stream) ? dccStreamHead(dH, subj.stream) : null, dH("button", {
+			key: subj.id,
+			type: "button",
+			onClick: () => onOpenSubject(subj.id),
+			className: `site-subj ${theme.accentTextClass}`,
+			style: { "--acc": DCC_ACCENTS[subj.id] || "#2563eb" }
+		}, dH("div", { className: "site-subj-top" }, dH("span", { className: `site-subj-ico ${theme.iconBoxClass}` }, dH(IconComponent, { className: "w-6 h-6" })), dH("span", { className: "site-subj-num" }, String(idx + 1).padStart(2, "0"))), dH("em", { className: "site-subj-kicker" }, theme.kicker), dH("h3", null, subj.label), dH("p", null, subj.bookNote), dH("div", { className: "site-subj-chips" }, dH("span", null, totalChapters, " ", subj.id === "hindi" ? "अध्याय" : "इकाइयाँ"), dH("span", null, totalMcq, " MCQ"), dH("span", null, totalSubj, " Subjective")), doneCount > 0 && dH("div", { className: "site-subj-prog" }, dH("div", { style: { width: `${progressPct}%` } }), dH("small", null, "अध्ययन प्रगति ", doneCount, "/", totalChapters, " (", progressPct, "%)")), dH("span", { className: "site-subj-cta" }, subj.shortLabel, " पेज खोलें ", dH(ArrowRight, { className: "w-4 h-4" })))];
+	})), dH("div", { className: "site-center" }, dH("button", {
+		type: "button",
+		onClick: onStartMockTest,
+		className: "site-btn site-btn-dark"
+	}, dH(ClipboardCheck, { className: "w-4 h-4" }), dH("span", null, "फुल मॉक टेस्ट दें"))))), dH("section", {
+		id: "dcc-ai-info",
+		className: "site-ai no-print"
+	}, dH("div", { className: "site-wrap site-ai-grid" }, dH("div", { className: "site-ai-text" }, dH("span", { className: "site-eyebrow site-eyebrow-light" }, dH(Sparkles, { className: "w-3.5 h-3.5" }), " DCC AI"), dH("h2", null, "अटक गए? ", dH("em", null, "DCC AI से पूछिए")), dH("p", null, "Hindi, English, Physics, Chemistry, Biology या Maths का कोई भी प्रश्न लिखिए या फोटो भेजिए — DCC AI चरणबद्ध उत्तर देगा।"), dH("ul", null, AI_POINTS.map((pt) => dH("li", { key: pt }, dH(Check, { className: "w-4 h-4" }), dH("span", null, pt)))), dH("button", {
+		type: "button",
+		onClick: () => onOpenAi(),
+		className: "site-btn site-btn-white"
+	}, dH(Sparkles, { className: "w-4 h-4" }), dH("span", null, "DCC AI खोलें"), dH(ArrowRight, { className: "w-4 h-4" }))), dH("div", {
+		className: "site-ai-card",
+		"aria-hidden": "true"
+	}, dH("div", { className: "site-ai-card-bar" }, dH("img", {
+		src: DCC_LOGO_PATH,
+		alt: "",
+		referrerPolicy: "no-referrer"
+	}), dH("div", null, dH("strong", null, "DCC AI"), dH("em", null, "प्रश्न एवं संदेह समाधान कक्ष")), dH("span", null, "Preview")), dH("div", { className: "site-ai-msg site-ai-msg-user" }, "गॉस का प्रमेय (Gauss Law) क्या है?"), dH("div", { className: "site-ai-msg site-ai-msg-ai" }, dH("span", { className: "site-ai-dots" }, dH("i", null), dH("i", null), dH("i", null)), "चरणबद्ध उत्तर यहाँ दिखेगा…"), dH("div", { className: "site-ai-input" }, dH("span", null, "अपना प्रश्न पूछिए…"), dH("b", null, dH(ArrowRight, { className: "w-4 h-4" })))))), dH(CoachingShowcase, { onPreviewBanner }), dH("section", { className: "site-section no-print" }, dH("div", { className: "site-wrap site-faq-wrap" }, dH("div", { className: "site-heading" }, dH("span", { className: "site-eyebrow" }, "अक्सर पूछे जाने वाले प्रश्न"), dH("h2", null, "आपके ", dH("em", null, "सवाल, हमारे जवाब"))), dH("div", { className: "site-faq" }, FAQS.map((f) => dH("details", {
+		key: f.q,
+		className: "site-faq-item"
+	}, dH("summary", null, f.q), dH("p", null, f.a)))))), dH("section", { className: "site-admission no-print" }, dH("div", { className: "site-wrap site-admission-in" }, dH("div", null, dH("span", { className: "site-eyebrow site-eyebrow-light" }, "नये बैच का नामांकन जारी है"), dH("h2", null, "15 दिन Free Class — आज ही जुड़ें"), dH("p", null, "11th & 12th (Math, Phy, Che, Bio, Hindi, English & Arts) · 5th to 10th All Subjects · Competitive Exams (Railway, SSC, Bihar Police, Polytechnic & ITI)")), dH("div", { className: "site-admission-btns" }, dH("a", {
+		href: `tel:${COACHING_INFO.phone}`,
+		className: "site-btn site-btn-white"
+	}, dH(Phone, { className: "w-4 h-4" }), dH("span", null, "कॉल करें · ", COACHING_INFO.phone)), dH("a", {
+		href: COACHING_INFO.instagramUrl,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		className: "site-btn site-btn-outline"
+	}, dH(Instagram, { className: "w-4 h-4" }), dH("span", null, "@", COACHING_INFO.instagramHandle))))), dH("section", {
+		id: "contact",
+		className: "site-section no-print"
+	}, dH("div", { className: "site-wrap" }, dH("div", { className: "site-heading" }, dH("span", { className: "site-eyebrow" }, "संपर्क करें"), dH("h2", null, "हमसे ", dH("em", null, "मिलें")), dH("p", null, "कोई भी जानकारी या एडमिशन के लिए सीधे संपर्क करें।")), dH("div", { className: "site-contact-grid" }, dH("div", { className: "site-contact-card" }, dH("span", { className: "site-contact-ic" }, dH(MapPin, { className: "w-5 h-5" })), dH("strong", null, "पता"), dH("p", null, COACHING_INFO.address)), dH("a", {
+		href: `tel:${COACHING_INFO.phone}`,
+		className: "site-contact-card"
+	}, dH("span", { className: "site-contact-ic" }, dH(Phone, { className: "w-5 h-5" })), dH("strong", null, "मोबाइल"), dH("p", null, COACHING_INFO.phone)), dH("div", { className: "site-contact-card" }, dH("span", { className: "site-contact-ic" }, dH(Award, { className: "w-5 h-5" })), dH("strong", null, "निदेशक"), dH("p", null, COACHING_INFO.director)), dH("a", {
+		href: COACHING_INFO.instagramUrl,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		className: "site-contact-card"
+	}, dH("span", { className: "site-contact-ic" }, dH(Instagram, { className: "w-5 h-5" })), dH("strong", null, "Instagram"), dH("p", null, "@", COACHING_INFO.instagramHandle))))));
+};
+var Footer = ({ onOpenDashboard, onOpenSubject, onOpenProgress, onOpenAi, onOpenToppers, onStartMockTest }) => {
+	const jump = (id) => () => {
+		onOpenDashboard();
+		scrollToId(id, 140);
+	};
+	const link = (label, fn) => dH("li", null, dH("button", {
+		type: "button",
+		onClick: fn
+	}, label));
+	return dH("footer", { className: "no-print site-footer" }, dH("div", { className: "site-wrap" }, dH("div", { className: "site-footer-grid" }, dH("div", { className: "site-footer-brand" }, dH("div", { className: "site-footer-logo" }, dH("img", {
+		src: DCC_LOGO_PATH,
+		alt: "DCC Classes Logo",
+		referrerPolicy: "no-referrer"
+	}), dH("strong", null, "DCC CLASSES")), dH("p", null, "Digital Coaching Center — बिहार बोर्ड कक्षा 12 की तैयारी के लिए VVI प्रश्न, नोट्स, मॉक टेस्ट और DCC AI।"), dH("a", {
+		href: COACHING_INFO.instagramUrl,
+		target: "_blank",
+		rel: "noopener noreferrer",
+		className: "site-footer-ig"
+	}, dH(Instagram, { className: "w-4 h-4" }), dH("span", null, "Instagram: @", COACHING_INFO.instagramHandle))), dH("div", null, dH("h4", null, "जल्दी जाएँ"), dH("ul", null, link("डैशबोर्ड", onOpenDashboard), link("विषय अध्ययन", jump("subjects-dashboard")), link("मेरी प्रगति", onOpenProgress), link("DCC AI", () => onOpenAi()), link("फुल मॉक टेस्ट", onStartMockTest), link("टॉपर्स व बैनर", onOpenToppers))), dH("div", null, dH("h4", null, "विषय"), dH("ul", null, SUBJECT_CATALOG.map((subj) => dH("li", { key: subj.id }, dH("button", {
+		type: "button",
+		onClick: () => onOpenSubject(subj.id)
+	}, subj.shortLabel))))), dH("div", null, dH("h4", null, "संपर्क"), dH("ul", { className: "site-footer-contact" }, dH("li", null, dH(MapPin, { className: "w-4 h-4" }), dH("span", null, COACHING_INFO.address)), dH("li", null, dH(Phone, { className: "w-4 h-4" }), dH("a", { href: `tel:${COACHING_INFO.phone}` }, COACHING_INFO.phone)), dH("li", null, dH(Award, { className: "w-4 h-4" }), dH("span", null, "Director: ", COACHING_INFO.director))))), dH("div", { className: "site-footer-bottom" }, dH("span", null, "© ", (/* @__PURE__ */ new Date()).getFullYear(), " DCC CLASSES · मंजौरा बाजार, मधेपुरा (बिहार) · Director: ", COACHING_INFO.director), dH("span", null, "Developer: ", dH("strong", null, COACHING_INFO.developer)))));
+};
+var Header = ({ activePage, activeSubject, onOpenDashboard, onOpenSubject, onOpenProgress, onOpenAi, onOpenToppers, onStartMockTest, isDark, onToggleTheme }) => {
+	const [menuOpen, setMenuOpen] = (0, import_react.useState)(false);
+	const close = () => setMenuOpen(false);
+	const run = (fn) => () => {
+		close();
+		fn();
+	};
+	const goContact = () => {
+		close();
+		onOpenDashboard();
+		scrollToId("contact", 160);
+	};
+	const links = [
+		{
+			id: "dashboard",
+			label: "डैशबोर्ड",
+			go: onOpenDashboard,
+			active: activePage === "dashboard"
+		},
+		{
+			id: "subject",
+			label: "विषय अध्ययन",
+			go: () => onOpenSubject(activeSubject),
+			active: activePage === "subject",
+			menu: true
+		},
+		{
+			id: "progress",
+			label: "मेरी प्रगति",
+			go: onOpenProgress,
+			active: activePage === "progress"
+		},
+		{
+			id: "ai",
+			label: "DCC AI",
+			go: onOpenAi,
+			active: activePage === "ai"
+		},
+		{
+			id: "toppers",
+			label: "टॉपर्स व बैनर",
+			go: onOpenToppers,
+			active: false
+		},
+		{
+			id: "contact",
+			label: "संपर्क",
+			go: goContact,
+			active: false
+		}
+	];
+	const themeBtn = dH("button", {
+		type: "button",
+		onClick: onToggleTheme,
+		"aria-label": isDark ? "लाइट मोड" : "डार्क मोड",
+		title: isDark ? "लाइट मोड" : "डार्क मोड",
+		className: "site-icon-btn"
+	}, isDark ? dH(Sun, { className: "w-4 h-4" }) : dH(Moon, { className: "w-4 h-4" }));
+	return dH("header", { className: "no-print site-header" }, dH("div", { className: "site-topbar" }, dH("div", { className: "site-wrap site-topbar-in" }, dH("span", null, dH(MapPin, { className: "w-3.5 h-3.5" }), COACHING_INFO.address), dH("span", { className: "site-topbar-r" }, dH("a", { href: `tel:${COACHING_INFO.phone}` }, dH(Phone, { className: "w-3.5 h-3.5" }), COACHING_INFO.phone), dH("a", {
+		href: COACHING_INFO.instagramUrl,
+		target: "_blank",
+		rel: "noopener noreferrer"
+	}, dH(Instagram, { className: "w-3.5 h-3.5" }), "@", COACHING_INFO.instagramHandle)))), dH("div", { className: "site-navbar" }, dH("div", { className: "site-wrap site-navbar-in" }, dH("button", {
+		type: "button",
+		onClick: run(onOpenDashboard),
+		className: "site-logo",
+		"aria-label": "DCC CLASSES होम"
+	}, dH("img", {
+		src: DCC_LOGO_PATH,
+		alt: "DCC Classes Logo",
+		referrerPolicy: "no-referrer"
+	}), dH("span", null, dH("strong", null, "DCC CLASSES"), dH("em", null, "Digital Coaching Center"))), dH("nav", {
+		className: "site-links",
+		"aria-label": "मुख्य नेविगेशन"
+	}, links.map((l) => l.menu ? dH("div", {
+		key: l.id,
+		className: "site-dd"
+	}, dH("button", {
+		type: "button",
+		onClick: l.go,
+		"aria-haspopup": "true",
+		className: `site-link${l.active ? " is-active" : ""}`
+	}, l.label, dH("i", null, "▾")), dH("div", { className: "site-dd-panel" }, SUBJECT_CATALOG.map((subj, idx) => {
+		const theme = SUBJECT_THEMES[subj.id];
+		const Ico = theme.icon;
+		return [(idx === 0 || SUBJECT_CATALOG[idx - 1].stream !== subj.stream) ? dccStreamHead(dH, subj.stream) : null, dH("button", {
+			key: subj.id,
+			type: "button",
+			onClick: () => onOpenSubject(subj.id),
+			style: { "--acc": DCC_ACCENTS[subj.id] || "#2563eb" }
+		}, dH("b", null, dH(Ico, { className: "w-4 h-4" })), dH("span", null, subj.label))];
+	}))) : dH("button", {
+		key: l.id,
+		type: "button",
+		onClick: l.go,
+		"aria-current": l.active ? "page" : void 0,
+		className: `site-link${l.active ? " is-active" : ""}`
+	}, l.label))), dH("div", { className: "site-navbar-r" }, themeBtn, dH("button", {
+		type: "button",
+		onClick: onStartMockTest,
+		className: "site-btn site-btn-primary site-nav-cta"
+	}, "मॉक टेस्ट"), dH("button", {
+		type: "button",
+		onClick: () => setMenuOpen((p) => !p),
+		"aria-label": menuOpen ? "मेनू बंद करें" : "मेनू खोलें",
+		"aria-expanded": menuOpen,
+		className: "site-icon-btn site-burger"
+	}, menuOpen ? dH(X, { className: "w-5 h-5" }) : dH(Menu, { className: "w-5 h-5" })))), menuOpen && dH("div", { className: "site-mobile" }, dH("div", { className: "site-wrap" }, links.map((l) => dH("button", {
+		key: l.id,
+		type: "button",
+		onClick: run(l.go),
+		className: `site-mobile-link${l.active ? " is-active" : ""}`
+	}, l.label)), dH("div", { className: "site-mobile-label" }, "सभी विषय (Science व Arts)"), dH("div", { className: "site-mobile-chips" }, SUBJECT_CATALOG.map((subj) => dH("button", {
+		key: subj.id,
+		type: "button",
+		onClick: run(() => onOpenSubject(subj.id)),
+		className: "site-mobile-chip"
+	}, subj.shortLabel))), dH("button", {
+		type: "button",
+		onClick: run(onStartMockTest),
+		className: "site-btn site-btn-primary site-mobile-cta"
+	}, "फुल मॉक टेस्ट")))));
+};
+
 // src/components/DccAiSolver.tsx
 var SUBJECT_OPTIONS = [
 	{
@@ -57011,7 +57016,16 @@ var SUBJECT_OPTIONS = [
 	{
 		id: "maths",
 		label: "Maths"
-	}
+	},
+	{ id: "history", label: "History" },
+	{ id: "geography", label: "Geography" },
+	{ id: "polsci", label: "Pol. Science" },
+	{ id: "economics", label: "Economics" },
+	{ id: "sociology", label: "Sociology" },
+	{ id: "psychology", label: "Psychology" },
+	{ id: "philosophy", label: "Philosophy" },
+	{ id: "homescience", label: "Home Science" },
+	{ id: "music", label: "Music" }
 ];
 var QUICK_PROMPTS = [
 	{
@@ -57674,187 +57688,7 @@ var DccAiSolver = ({ activeSubject, prefillQuestion, onClearPrefill, onBackToDas
 	}, isLoading ? daiH(LoaderCircle, { className: "w-5 h-5 animate-spin" }) : daiH(Send, { className: "w-5 h-5" })))), daiH("p", { className: "dai-hint" }, "DCC AI से गलती हो सकती है — ज़रूरी उत्तर अपनी किताब या Anshu Sir से मिला लें।")))));
 };
 // src/components/Footer.tsx
-var Footer = () => {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
-		className: "no-print border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-14",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "max-w-[1280px] mx-auto px-3 sm:px-6 py-6 sm:py-8",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-3.5 min-w-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: DCC_LOGO_PATH,
-						alt: "DCC Classes Logo",
-						referrerPolicy: "no-referrer",
-						className: "w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-slate-700 bg-black shrink-0"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "text-base font-bold text-slate-900 dark:text-white",
-							children: "DCC CLASSES (Digital Coaching Center)"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "text-xs sm:text-sm text-slate-600 dark:text-slate-400 break-words",
-							children: [
-								"Director & Faculty: ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "text-slate-900 dark:text-white",
-									children: "Devanshu Sir (Anshu Sir)"
-								}),
-								" · स्थान: मंजौरा बाजार, हॉस्पिटल के सामने, मधेपुरा (बिहार) · मो. 7258017285"
-							]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "flex flex-wrap items-center gap-2.5 sm:gap-3",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-						href: "https://www.instagram.com/sirdevanshu/",
-						target: "_blank",
-						rel: "noopener noreferrer",
-						className: "inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg hover:border-blue-600 transition-colors whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Instagram, { className: "w-4 h-4 text-rose-600 dark:text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Instagram: @sirdevanshu" })]
-					})
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-					"© ",
-					(/* @__PURE__ */ new Date()).getFullYear(),
-					" DCC CLASSES · मंजौरा बाजार, मधेपुरा (बिहार) · Director: Devanshu Sir (Anshu Sir)"
-				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Developer: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-					className: "text-slate-700 dark:text-slate-200",
-					children: "Balkrishna Yadav"
-				})] })]
-			})]
-		})
-	});
-};
 // src/components/Header.tsx
-var Header = ({ activePage, activeSubject, onOpenDashboard, onOpenSubject, onOpenProgress, onOpenAi, onOpenToppers, onStartMockTest }) => {
-	const [mobileMenuOpen, setMobileMenuOpen] = (0, import_react.useState)(false);
-	const handleMobileAction = (fn) => {
-		setMobileMenuOpen(false);
-		fn();
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		className: "no-print sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "max-w-[1280px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => handleMobileAction(onOpenDashboard),
-					className: "flex items-center gap-2 sm:gap-3 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: DCC_LOGO_PATH,
-						alt: "DCC Classes Logo",
-						referrerPolicy: "no-referrer",
-						className: "h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "DCC CLASSES" })]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-					className: "hidden md:flex items-center gap-6 text-sm font-medium",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenDashboard,
-							className: `py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activePage === "dashboard" ? "border-blue-600 text-blue-700 dark:text-blue-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700"}`,
-							children: "डैशबोर्ड"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => onOpenSubject(activeSubject),
-							className: `py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activePage === "subject" ? "border-blue-600 text-blue-700 dark:text-blue-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700"}`,
-							children: "विषय अध्ययन"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenProgress,
-							className: `py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activePage === "progress" ? "border-blue-600 text-blue-700 dark:text-blue-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700"}`,
-							children: "मेरी प्रगति"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenAi,
-							className: `py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activePage === "ai" ? "border-blue-600 text-blue-700 dark:text-blue-400 font-semibold" : "border-transparent text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:border-blue-600 font-semibold"}`,
-							children: "DCC AI"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onOpenToppers,
-							className: "py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
-							children: "टॉपर्स व बैनर"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-2 shrink-0",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: onStartMockTest,
-						className: "px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2",
-						children: "मॉक टेस्ट"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setMobileMenuOpen((prev) => !prev),
-						"aria-label": mobileMenuOpen ? "मेनू बंद करें" : "मेनू खोलें",
-						"aria-expanded": mobileMenuOpen,
-						className: "md:hidden p-2 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer",
-						children: mobileMenuOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "w-5 h-5" })
-					})]
-				})
-			]
-		}), mobileMenuOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4 space-y-4",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap gap-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => handleMobileAction(onOpenDashboard),
-						className: `px-3.5 py-2 text-xs font-semibold rounded-lg border cursor-pointer ${activePage === "dashboard" ? "bg-blue-700 text-white border-blue-700" : "bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800"}`,
-						children: "डैशबोर्ड"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => handleMobileAction(onOpenProgress),
-						className: `px-3.5 py-2 text-xs font-semibold rounded-lg border cursor-pointer ${activePage === "progress" ? "bg-blue-700 text-white border-blue-700" : "bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800"}`,
-						children: "मेरी प्रगति"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => handleMobileAction(onOpenAi),
-						className: `px-3.5 py-2 text-xs font-semibold rounded-lg border cursor-pointer ${activePage === "ai" ? "bg-blue-700 text-white border-blue-700" : "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"}`,
-						children: "DCC AI"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => handleMobileAction(onOpenToppers),
-						className: "px-3.5 py-2 text-xs font-semibold rounded-lg border bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 cursor-pointer",
-						children: "टॉपर्स व बैनर"
-					})
-				]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "text-xs font-semibold text-slate-500 dark:text-slate-400",
-					children: "सभी 6 विषय (अलग-अलग पेज):"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "grid grid-cols-2 sm:grid-cols-3 gap-2",
-					children: SUBJECT_CATALOG.map((subj) => {
-						const isSubjActive = activePage === "subject" && activeSubject === subj.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => handleMobileAction(() => onOpenSubject(subj.id)),
-							className: `px-3 py-2 text-xs font-semibold rounded-lg border text-center truncate cursor-pointer ${isSubjActive ? "bg-blue-700 text-white border-blue-700" : "bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800"}`,
-							children: subj.shortLabel
-						}, subj.id);
-					})
-				})]
-			})]
-		})]
-	});
-};
 // src/components/MockTestModal.tsx
 var MockTestModal = ({ isOpen, onClose, initialSubject = "hindi" }) => {
 	const [selectedSubject, setSelectedSubject] = (0, import_react.useState)(initialSubject);
@@ -57926,7 +57760,7 @@ var MockTestModal = ({ isOpen, onClose, initialSubject = "hindi" }) => {
 	}, 0);
 	const attemptedTotal = Object.keys(answers).length;
 	const percentage = questions.length > 0 ? Math.round(correctTotal / questions.length * 100) : 0;
-	const activeSubjectName = selectedSubject === "all" ? "सभी 6 विषय (Hindi, English, Phy, Che, Maths & Bio)" : SUBJECT_CATALOG.find((s) => s.id === selectedSubject)?.label ?? "बिहार बोर्ड 12वीं";
+	const activeSubjectName = selectedSubject === "all" ? "सभी विषय (मिश्रित)" : SUBJECT_CATALOG.find((s) => s.id === selectedSubject)?.label ?? "बिहार बोर्ड 12वीं";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -57969,7 +57803,7 @@ var MockTestModal = ({ isOpen, onClose, initialSubject = "hindi" }) => {
 								className: "max-w-full px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value: "all",
-									children: "सभी 6 विषय (मिश्रित)"
+									children: "सभी विषय (मिश्रित)"
 								}), SUBJECT_CATALOG.map((subj) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
 									value: subj.id,
 									children: [
@@ -59218,7 +59052,16 @@ var VALID_SUBJECTS = [
 	"physics",
 	"chemistry",
 	"biology",
-	"maths"
+	"maths",
+	"history",
+	"geography",
+	"polsci",
+	"economics",
+	"sociology",
+	"psychology",
+	"philosophy",
+	"homescience",
+	"music"
 ];
 function parseHashState() {
 	const hash = window.location.hash.replace(/^#\/?/, "").toLowerCase();
@@ -59435,7 +59278,9 @@ function App() {
 				onOpenProgress: handleOpenProgress,
 				onOpenAi: () => handleOpenAi(),
 				onOpenToppers: handleOpenToppers,
-				onStartMockTest: () => setIsMockOpen(true)
+				onStartMockTest: () => setIsMockOpen(true),
+				isDark,
+				onToggleTheme: () => setIsDark((d) => !d)
 			}),
 			activePage === "dashboard" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DashboardPage, {
 				completedChapterIds,
@@ -59443,8 +59288,7 @@ function App() {
 				onOpenAi: (prompt, subj) => handleOpenAi(prompt, subj),
 				onStartMockTest: () => setIsMockOpen(true),
 				onPreviewBanner: (src) => setBannerLightboxSrc(src),
-				isDark,
-				onToggleTheme: () => setIsDark((d) => !d)
+				onOpenProgress: handleOpenProgress
 			}),
 			activePage === "subject" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SubjectPage, {
 				activeSubject,
@@ -59482,15 +59326,15 @@ function App() {
 				isDark,
 				onToggleTheme: () => setIsDark((d) => !d)
 			}),
-			activePage !== "ai" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, {}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MobileBottomNav, {
-				activePage,
-				completedCount: completedChapterIds.length,
-				totalChaptersCount: ALL_CHAPTERS.length,
+			activePage !== "ai" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Footer, {
 				onOpenDashboard: handleOpenDashboard,
+				onOpenSubject: (subj) => handleOpenSubject(subj),
 				onOpenProgress: handleOpenProgress,
-				onOpenAi: () => handleOpenAi()
+				onOpenAi: () => handleOpenAi(),
+				onOpenToppers: handleOpenToppers,
+				onStartMockTest: () => setIsMockOpen(true)
 			}),
+			null,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MockTestModal, {
 				isOpen: isMockOpen,
 				onClose: () => setIsMockOpen(false),
